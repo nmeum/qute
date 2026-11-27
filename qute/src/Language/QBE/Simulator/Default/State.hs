@@ -6,6 +6,7 @@
 module Language.QBE.Simulator.Default.State
   ( -- * Interpreter State
     Env (..),
+    SimFunc,
     DataMem, -- XXX: required by initData.
     mkEnv,
     initData,
@@ -50,12 +51,15 @@ import Data.Tuple (swap)
 import Data.Word (Word8)
 import Language.QBE (Definition (DefData), Program, globalFuncs)
 import Language.QBE.Simulator.Default.Expression qualified as D
-import Language.QBE.Simulator.Default.Funcs (lookupSimFunc)
+import Language.QBE.Simulator.Default.Funcs (simFuncs)
 import Language.QBE.Simulator.Error as Err
 import Language.QBE.Simulator.Expression qualified as E
 import Language.QBE.Simulator.Memory qualified as MEM
 import Language.QBE.Simulator.State
 import Language.QBE.Types qualified as QBE
+
+-- | Type alias for representing /simulated functions/ that are intercepted during execution.
+type SimFunc v b = [v] -> SimState v b (Maybe v)
 
 data Env v b
   = Env
@@ -65,7 +69,8 @@ data Env v b
     envMem :: MEM.Memory IOArray b,
     envStk :: [StackFrame v],
     envStkPtr :: v,
-    envDataPtr :: MEM.Address
+    envDataPtr :: MEM.Address,
+    envSFuncs :: Map QBE.GlobalIdent (SimFunc v b)
   }
 
 allocText :: MEM.Address -> [QBE.FuncDef] -> Map MEM.Address QBE.GlobalIdent
@@ -79,7 +84,7 @@ allocText addr (func : rest) =
 
 mkEnv ::
   forall v b.
-  (MEM.Storable v b, E.ValueRepr v) =>
+  (MEM.Storable v b, E.ValueRepr v, NFData b) =>
   Program ->
   MEM.Address ->
   MEM.Size ->
@@ -117,7 +122,8 @@ mkEnv prog a s initMemory = do
             envMem = mem,
             envStk = [],
             envStkPtr = E.fromLit (QBE.Base QBE.Long) $ a + s - 1,
-            envDataPtr = a
+            envDataPtr = a,
+            envSFuncs = simFuncs
           }
   execStateT (initData dataMem) env
   where
@@ -320,11 +326,15 @@ instance (MEM.Storable v b, E.ValueRepr v, NFData b) => Simulator (SimState v b)
 
   lookupSymbol ident = gets (Map.lookup ident . envSyms)
 
+  registerFunc name func =
+    modify (\e@(Env {envSFuncs = f}) -> e {envSFuncs = Map.insert name func f})
   findFunc ident = do
     funcs <- gets envFuncs
-    pure $ case Map.lookup ident funcs of
-      Just x -> Just $ SFuncDef x
-      Nothing -> SSimFunc <$> lookupSimFunc ident
+    case Map.lookup ident funcs of
+      Just x -> pure (Just $ SFuncDef x)
+      Nothing -> do
+        sFuncs <- gets envSFuncs
+        pure (SSimFunc <$> Map.lookup ident sFuncs)
   findFuncByAddr addr = do
     fptrs <- gets envFuncAddrs
     case Map.lookup addr fptrs of

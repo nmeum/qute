@@ -2,13 +2,15 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-only
 
-module Language.QBE.Simulator.Default.Funcs (lookupSimFunc) where
+module Language.QBE.Simulator.Default.Funcs (simFuncs) where
 
 import Control.Monad.Error.Class (throwError)
 import Control.Monad.IO.Class (MonadIO, liftIO)
 import Data.Array (Array, bounds, listArray, (!))
 import Data.Bits ((.&.))
 import Data.ByteString.Lazy qualified as B
+import Data.Map (Map)
+import Data.Map qualified as Map
 import Data.Word (Word32, Word64)
 import Language.QBE.Simulator.ABI.C (charRepr, readArray, writeBuffer)
 import Language.QBE.Simulator.ABI.Errno qualified as ERR
@@ -130,12 +132,11 @@ sysExit ident _ = throwError $ FuncArgsMismatch ident
 
 ------------------------------------------------------------------------
 
--- TODO: Register functions dynamically.
-lookupSimFunc ::
-  (MonadIO m, E.ValueRepr v, Simulator m v) =>
-  QBE.GlobalIdent ->
-  Maybe ([v] -> m (Maybe v))
-lookupSimFunc i@(QBE.GlobalIdent "qute_exit") = Just (sysExit i)
-lookupSimFunc i@(QBE.GlobalIdent "qute_read") = Just (sysRead i)
-lookupSimFunc i@(QBE.GlobalIdent "qute_write") = Just (sysWrite i)
-lookupSimFunc _ = Nothing
+simFuncs :: (MonadIO m, E.ValueRepr v, Simulator m v) => Map QBE.GlobalIdent ([v] -> m (Maybe v))
+simFuncs =
+  let mkFunc ident func = (ident, func ident)
+   in Map.fromList
+        [ mkFunc (QBE.GlobalIdent "qute_exit") sysExit,
+          mkFunc (QBE.GlobalIdent "qute_read") sysRead,
+          mkFunc (QBE.GlobalIdent "qute_write") sysWrite
+        ]
