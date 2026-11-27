@@ -43,6 +43,7 @@ import Control.Monad.State.Strict
   )
 import Data.Array.IO (IOArray)
 import Data.List (uncons)
+import Data.Map (Map)
 import Data.Map qualified as Map
 import Data.Maybe (fromMaybe, mapMaybe)
 import Data.Tuple (swap)
@@ -58,16 +59,16 @@ import Language.QBE.Types qualified as QBE
 
 data Env v b
   = Env
-  { envSyms :: Map.Map QBE.GlobalIdent MEM.Address,
-    envFuncs :: Map.Map QBE.GlobalIdent QBE.FuncDef,
-    envFuncAddrs :: Map.Map MEM.Address QBE.GlobalIdent, -- TODO: IntMap?
+  { envSyms :: Map QBE.GlobalIdent MEM.Address,
+    envFuncs :: Map QBE.GlobalIdent QBE.FuncDef,
+    envFuncAddrs :: Map MEM.Address QBE.GlobalIdent, -- TODO: IntMap?
     envMem :: MEM.Memory IOArray b,
     envStk :: [StackFrame v],
     envStkPtr :: v,
     envDataPtr :: MEM.Address
   }
 
-allocText :: MEM.Address -> [QBE.FuncDef] -> Map.Map MEM.Address QBE.GlobalIdent
+allocText :: MEM.Address -> [QBE.FuncDef] -> Map MEM.Address QBE.GlobalIdent
 allocText _ [] = Map.empty
 allocText addr (func : rest) =
   Map.insert addr (QBE.fName func) $
@@ -120,15 +121,15 @@ mkEnv prog a s initMemory = do
           }
   execStateT (initData dataMem) env
   where
-    makeFuncs :: [QBE.FuncDef] -> Map.Map QBE.GlobalIdent QBE.FuncDef
+    makeFuncs :: [QBE.FuncDef] -> Map QBE.GlobalIdent QBE.FuncDef
     makeFuncs = Map.fromList . map (\f -> (QBE.fName f, f))
 
     getFuncPtr ::
-      Map.Map MEM.Address QBE.GlobalIdent ->
-      Map.Map QBE.GlobalIdent MEM.Address
+      Map MEM.Address QBE.GlobalIdent ->
+      Map QBE.GlobalIdent MEM.Address
     getFuncPtr = Map.fromList . map swap . Map.toList
 
-    toSyms :: DataMem -> Map.Map QBE.GlobalIdent MEM.Address
+    toSyms :: DataMem -> Map QBE.GlobalIdent MEM.Address
     toSyms = Map.fromList . map (\(k, v) -> (QBE.name v, k))
 
     isData :: Definition -> Maybe QBE.DataDef
