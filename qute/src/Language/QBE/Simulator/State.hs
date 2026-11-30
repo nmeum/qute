@@ -112,6 +112,9 @@ class (E.ValueRepr v, MonadError EvalError m) => Simulator m v | m -> v where
   -- | Lookup the address of a data symbol.
   lookupSymbol :: QBE.GlobalIdent -> m (Maybe MEM.Address)
 
+  -- | Register a new /simulated function/ that gets intercepted during execution and executed in Haskell.
+  registerFunc :: QBE.GlobalIdent -> ([v] -> m (Maybe v)) -> m ()
+
   -- | Find a function by name, required to implement [call instructions](https://c9x.me/compile/doc/il-v1.2.html#Call).
   findFunc :: QBE.GlobalIdent -> m (Maybe (SomeFunc m v))
 

@@ -4,6 +4,7 @@
 
 module Language.QBE.Simulator.Concolic.State
   ( Env (..),
+    SimFunc,
     mkEnv,
     run,
     runPath,
@@ -14,6 +15,7 @@ module Language.QBE.Simulator.Concolic.State
   )
 where
 
+import Control.Applicative ((<|>))
 import Control.Exception (Exception, throwIO, try)
 import Control.Monad.Error.Class (MonadError, catchError, throwError)
 import Control.Monad.IO.Class (MonadIO, liftIO)
@@ -26,6 +28,7 @@ import Control.Monad.State.Strict
     modify,
     runStateT,
   )
+import Data.Map (Map)
 import Data.Map qualified as Map
 import Data.Word (Word8)
 import Language.QBE (Program)
@@ -34,7 +37,7 @@ import Language.QBE.Backend.Tracer qualified as T
 import Language.QBE.Simulator.ABI.C (readString)
 import Language.QBE.Simulator.Concolic.Expression qualified as CE
 import Language.QBE.Simulator.Default.Expression qualified as DE
-import Language.QBE.Simulator.Default.Funcs (lookupSimFunc)
+import Language.QBE.Simulator.Default.Funcs (simFuncs)
 import Language.QBE.Simulator.Default.State qualified as DS
 import Language.QBE.Simulator.Error (EvalError (FuncArgsMismatch, TerminatePath, TypingError))
 import Language.QBE.Simulator.Expression qualified as E
@@ -44,11 +47,15 @@ import Language.QBE.Simulator.Symbolic.Expression qualified as SE
 import Language.QBE.Types qualified as QBE
 import System.Random (initStdGen, mkStdGen)
 
+-- | Type alias for representing /simulated functions/ that are intercepted during execution.
+type SimFunc = [CE.Concolic DE.RegVal] -> SimState (Maybe (CE.Concolic DE.RegVal))
+
 data Env
   = Env
   { envBase :: DS.Env (CE.Concolic DE.RegVal) (CE.Concolic Word8),
     envTracer :: T.ExecTrace,
-    envStore :: ST.Store
+    envStore :: ST.Store,
+    envSFuncs :: Map QBE.GlobalIdent SimFunc
   }
 
 mkEnv ::
@@ -64,7 +71,15 @@ mkEnv prog memStart memSize initMem maySeed = do
     case maySeed of
       Just sd -> pure $ mkStdGen sd
       Nothing -> initStdGen
-  pure $ Env initEnv T.newExecTrace (ST.empty randGen)
+  pure $ Env initEnv T.newExecTrace (ST.empty randGen) defFuncs
+  where
+    defFuncs :: Map QBE.GlobalIdent SimFunc
+    defFuncs =
+      let mkFunc ident func = (ident, func ident)
+       in Map.fromList
+            [ mkFunc (QBE.GlobalIdent "qute_exit") exit,
+              mkFunc (QBE.GlobalIdent "qute_make_symbolic") makeSymbolicArray
+            ]
 
 liftState ::
   (DS.SimState (CE.Concolic DE.RegVal) (CE.Concolic Word8)) a ->
@@ -93,6 +108,8 @@ makeConcolic name ty = do
 modifyTracer :: (MonadState Env m) => (T.ExecTrace -> T.ExecTrace) -> m ()
 modifyTracer f =
   modify (\s@Env {envTracer = t} -> s {envTracer = f t})
+
+------------------------------------------------------------------------
 
 makeSymbolicArray ::
   QBE.GlobalIdent ->
@@ -123,10 +140,10 @@ exit ::
 exit _ [_code] = throwError TerminatePath
 exit ident _ = throwError $ FuncArgsMismatch ident
 
-findSimFunc :: QBE.GlobalIdent -> Maybe ([CE.Concolic DE.RegVal] -> SimState (Maybe (CE.Concolic DE.RegVal)))
-findSimFunc i@(QBE.GlobalIdent "qute_make_symbolic") = Just (makeSymbolicArray i)
-findSimFunc i@(QBE.GlobalIdent "qute_exit") = Just (exit i)
-findSimFunc ident = lookupSimFunc ident
+findSimFunc :: QBE.GlobalIdent -> SimState (Maybe SimFunc)
+findSimFunc ident = do
+  funcs <- gets envSFuncs
+  pure (Map.lookup ident funcs <|> Map.lookup ident simFuncs)
 
 ------------------------------------------------------------------------
 
@@ -195,11 +212,15 @@ instance Simulator SimState (CE.Concolic DE.RegVal) where
           Nothing -> throwError TypingError
       Nothing -> pure $ E.toWord64 cv
 
+  registerFunc name func =
+    modify (\e@(Env {envSFuncs = f}) -> e {envSFuncs = Map.insert name func f})
   findFunc ident = do
     funcs <- gets (DS.envFuncs . envBase)
-    pure $ case Map.lookup ident funcs of
-      Just x -> Just $ SFuncDef x
-      Nothing -> SSimFunc <$> findSimFunc ident
+    case Map.lookup ident funcs of
+      Just x -> pure (Just $ SFuncDef x)
+      Nothing -> do
+        f <- findSimFunc ident
+        pure (SSimFunc <$> f)
   findFuncByAddr addr = do
     fptrs <- gets (DS.envFuncAddrs . envBase)
     case Map.lookup addr fptrs of

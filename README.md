@@ -202,7 +202,19 @@ object 0: text: *...
 
 This tells us that the second execution path, where the program prints `you found the answer`, was triggered with `a1 := 42`.
 From these files, we can—for example—automatically [generate high-coverage test cases][KLEE OSDI].
-In the future, it will be possible to replay selected `.ktest` files using `qute-cli`.
+The generated test cases can also be replayed using the `qute` executable from `qute-cli`:
+
+```
+[env]$ qute --preload "$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a" example.qbe tests/test000002.ktest
+you found the answer
+[env]$ qute --preload "$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a" example.qbe tests/test000001.ktest
+not the answer
+[env]$ qute --preload "$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a" example.qbe tests/*.ktest
+not the answer
+you found the answer
+```
+
+This is, for example, useful for debugging an error encountered during symbolic execution.
 
 ### Tutorials
 

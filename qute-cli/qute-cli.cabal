@@ -65,7 +65,11 @@ executable qute
       qute,
       qute-cli,
       qute-syntax,
-      optparse-applicative
+      optparse-applicative,
+      binary,
+      bytestring,
+      mtl,
+      containers
 
 executable qute-symex
     import:               warnings, opts, opts-symex
