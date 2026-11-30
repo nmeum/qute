@@ -37,7 +37,8 @@ where
 
 import Control.Monad.Error.Class (MonadError, throwError)
 import Data.Functor ((<&>))
-import Data.Map qualified as Map
+import Data.Map.Strict (Map)
+import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes)
 import Data.Word (Word64)
 import Language.QBE.Simulator.Error
@@ -49,7 +50,7 @@ import Language.QBE.Types qualified as QBE
 data StackFrame v
   = StackFrame
   { stkFunc :: QBE.FuncDef,
-    stkVars :: Map.Map QBE.LocalIdent v,
+    stkVars :: Map QBE.LocalIdent v,
     stkVarArgs :: [v],
     stkFp :: v
   }
@@ -60,7 +61,7 @@ newStackFrame ::
   -- | Definition of the functions to which this frame belongs.
   QBE.FuncDef ->
   -- | Named arguments passed to this function.
-  Map.Map QBE.LocalIdent v ->
+  Map QBE.LocalIdent v ->
   -- | Optional, unnamed variadic arguments.
   [v] ->
   m (StackFrame v)
