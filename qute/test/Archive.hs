@@ -64,5 +64,25 @@ archiveTests =
             [obj] -> do
               oName obj @?= "A B"
               oData obj @?= "C D"
-            _ -> assertFailure "unexpected object amount"
+            _ -> assertFailure "unexpected object amount",
+      testCase "archive with binary files" $
+        do
+          objs <- readArchive "archive/archive-with-binary-ktest-files.ar"
+          map oName objs
+            @?= [ "test000001.ktest",
+                  "test000002.ktest",
+                  "test000003.ktest",
+                  "test000004.ktest",
+                  "test000005.ktest",
+                  "test000006.ktest",
+                  "test000007.ktest",
+                  "test000008.ktest",
+                  "test000009.ktest",
+                  "test000010.ktest",
+                  "test000011.ktest",
+                  "test000012.ktest",
+                  "test000013.ktest",
+                  "test000014.ktest",
+                  "test000015.ktest"
+                ]
     ]

@@ -13,7 +13,7 @@
 -- See also <https://marc.info/?t=179121127700004&r=1&w=2>.
 module Data.Archive
   ( Object (..),
-    Data.Archive.parse,
+    parseObjs,
     qbeArchive,
   )
 where
@@ -24,11 +24,9 @@ import Control.Monad (replicateM, void)
 import Data.Maybe (catMaybes)
 import Language.QBE (Program, parse)
 import Numeric (readOct)
+import Text.Parsec.ByteString (Parser, parseFromFile)
 import Text.ParserCombinators.Parsec
-  ( ParseError,
-    Parser,
-    SourceName,
-    anyChar,
+  ( anyChar,
     char,
     count,
     digit,
@@ -37,7 +35,6 @@ import Text.ParserCombinators.Parsec
     noneOf,
     octDigit,
     optionMaybe,
-    parse,
     skipMany,
     string,
   )
@@ -146,15 +143,13 @@ object = do
 
 ------------------------------------------------------------------------
 
-parse :: SourceName -> String -> Either ParseError [Object]
-parse =
-  Text.ParserCombinators.Parsec.parse
-    ((magicString >> many object) <* eof)
+parseObjs :: Parser [Object]
+parseObjs = (magicString >> many object) <* eof
 
 qbeArchive :: FilePath -> IO [Program]
 qbeArchive fp = do
-  ar <- readFile fp
-  objs <- case Data.Archive.parse fp ar of
+  ar <- parseFromFile parseObjs fp
+  objs <- case ar of
     Right x -> pure x
     Left err -> throwIO err
   mapM (\o -> parseFile (oName o) (oData o)) objs

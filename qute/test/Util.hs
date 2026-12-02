@@ -5,14 +5,15 @@
 module Util where
 
 import Control.Exception (throwIO)
-import Data.Archive (Object, parse, qbeArchive)
+import Data.Archive (Object, parseObjs, qbeArchive)
 import Language.QBE (Program)
 import System.FilePath ((</>))
+import Text.Parsec.ByteString (parseFromFile)
 
 readArchive :: FilePath -> IO [Object]
 readArchive fileName = do
-  content <- readFile $ "test" </> "testdata" </> fileName
-  case Data.Archive.parse fileName content of
+  ar <- parseFromFile parseObjs $ "test" </> "testdata" </> fileName
+  case ar of
     Right objs -> pure objs
     Left err -> throwIO err
 
