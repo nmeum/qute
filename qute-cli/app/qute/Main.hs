@@ -94,15 +94,17 @@ execTest opts prog func test = execFile opts prog func preamble
 
     makeSymbolic :: [DE.RegVal] -> SimState DE.RegVal Word8 (Maybe DE.RegVal)
     makeSymbolic [arrayPtr, numElem, elemSize, namePtr] = do
-      let eSize = fromIntegral $ E.toWord64 elemSize
+      let eSize = E.toWord64 elemSize
+          eSize' = fromIntegral eSize
           nElem = fromIntegral $ E.toWord64 numElem
 
       vName <- E.toString <$> (toAddress namePtr >>= readString)
-      bytes <- mapM (getTest eSize . symbolicByteName vName) [1 .. nElem]
+      bytes <- mapM (getTest eSize' . symbolicByteName vName) [1 .. nElem]
 
       mem <- gets envMem
       arrayAddr <- toAddress arrayPtr
-      liftIO $ mapM_ (MEM.storeBytes mem arrayAddr) bytes >> pure Nothing
+      let store (n, b) = MEM.storeBytes mem (arrayAddr + (n * eSize)) b
+       in liftIO $ mapM_ store (zip [0 ..] bytes) >> pure Nothing
     makeSymbolic _ = throwError $ FuncArgsMismatch makeSymbolicIdent
 
 execProg :: Opts -> Program -> QBE.FuncDef -> IO Int
