@@ -132,7 +132,7 @@ object = do
   body <- count size' anyChar <* skipPadding size'
   pure $
     Object
-      { oName = name',
+      { oName = trimNull name',
         oTime = time,
         oUser = oUid,
         oGroup = oGid,
@@ -140,6 +140,11 @@ object = do
         oSize = size,
         oData = body
       }
+  where
+    -- LLVM's ar(1) adds nullbytes to strings with --target=bsd.
+    --
+    -- See <https://marc.info/?t=179121127700004&r=1&w=2>
+    trimNull = takeWhile (not . (==) '\NUL')
 
 ------------------------------------------------------------------------
 
