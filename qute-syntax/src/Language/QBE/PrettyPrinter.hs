@@ -1,0 +1,149 @@
+-- SPDX-FileCopyrightText: 2026 Sören Tempel <soeren+git@soeren-tempel.net>
+--
+-- SPDX-License-Identifier: GPL-3.0-only
+{-# OPTIONS_GHC -Wno-orphans #-}
+
+-- | Pretty printer for the QBE intermediate language, implemented using
+-- 'Pretty' instances for the types of "Language.QBE.Types".
+module Language.QBE.PrettyPrinter where
+
+import Data.Map qualified as Map
+import Data.Word (Word64)
+import Language.QBE (blkList)
+import Language.QBE.Types qualified as QBE
+import Text.PrettyPrint
+import Text.PrettyPrint.HughesPJClass (Pretty (pPrint))
+import Prelude hiding ((<>))
+
+number :: Word64 -> Doc
+number = integer . toInteger
+
+qbeStr :: String -> Doc
+qbeStr _ = empty -- TODO
+
+commaSep :: [Doc] -> Doc
+commaSep = hsep . punctuate comma
+
+assign :: QBE.LocalIdent -> QBE.BaseType -> Doc -> Doc
+assign ident ty value =
+  pPrint ident
+    <+> equals
+    <> pPrint ty
+    <+> value
+
+------------------------------------------------------------------------
+
+instance Pretty QBE.UserIdent where
+  pPrint (QBE.UserIdent s) = char ':' <> text s
+
+instance Pretty QBE.LocalIdent where
+  pPrint (QBE.LocalIdent s) = char '%' <> text s
+
+instance Pretty QBE.BlockIdent where
+  pPrint (QBE.BlockIdent s) = char '@' <> text s
+
+instance Pretty QBE.GlobalIdent where
+  pPrint (QBE.GlobalIdent s) = char '$' <> text s
+
+------------------------------------------------------------------------
+
+instance Pretty QBE.BaseType where
+  pPrint QBE.Word = char 'w'
+  pPrint QBE.Long = char 'l'
+  pPrint QBE.Single = char 's'
+  pPrint QBE.Double = char 'd'
+
+instance Pretty QBE.ExtType where
+  pPrint (QBE.Base ty) = pPrint ty
+  pPrint QBE.Byte = char 'b'
+  pPrint QBE.HalfWord = char 'h'
+
+instance Pretty QBE.SubWordType where
+  pPrint QBE.SignedByte = text "sb"
+  pPrint QBE.UnsignedByte = text "ub"
+  pPrint QBE.SignedHalf = text "sh"
+  pPrint QBE.UnsignedHalf = text "uh"
+
+instance Pretty QBE.SubType where
+  pPrint (QBE.SExtType ty) = pPrint ty
+  pPrint (QBE.SUserDef ident) = pPrint ident
+
+instance Pretty QBE.LoadType where
+  pPrint (QBE.LSubWord ty) = pPrint ty
+  pPrint (QBE.LBase ty) = pPrint ty
+
+instance Pretty QBE.Abity where
+  pPrint (QBE.ABase ty) = pPrint ty
+  pPrint (QBE.ASubWordType ty) = pPrint ty
+  pPrint (QBE.AUserDef ident) = pPrint ident
+
+------------------------------------------------------------------------
+
+instance Pretty QBE.Const where
+  pPrint (QBE.Number n) = number n
+  pPrint (QBE.SFP f) = error "here" -- TODO
+  pPrint (QBE.DFP d) = error "here" -- TODO
+  pPrint (QBE.Global ident) = pPrint ident
+
+instance Pretty QBE.DynConst where
+  pPrint (QBE.Const c) = pPrint c
+  pPrint (QBE.Thread ident) = text "thread" <+> pPrint ident
+  pPrint (QBE.Common ident) = text "common" <+> pPrint ident
+  pPrint (QBE.Extern ident) = text "extern" <+> pPrint ident
+  pPrint (QBE.ExternThread ident) = text "extern thread" <+> pPrint ident
+
+instance Pretty QBE.Value where
+  pPrint (QBE.VConst c) = pPrint c
+  pPrint (QBE.VLocal ident) = pPrint ident
+
+------------------------------------------------------------------------
+
+instance Pretty QBE.Phi where
+  pPrint (QBE.Phi ident ty labels) =
+    let instr = text "phi" <+> commaSep (map arg $ Map.toList labels)
+     in assign ident ty instr
+    where
+      arg :: (QBE.BlockIdent, QBE.Value) -> Doc
+      arg (l, v) = pPrint l <+> pPrint v
+
+instance Pretty QBE.JumpInstr where
+  pPrint (QBE.Jump l) = text "jmp" <+> pPrint l
+  pPrint (QBE.Jnz v l1 l2) = text "jnz" <+> commaSep [pPrint v, pPrint l1, pPrint l2]
+  pPrint (QBE.Return v) = text "ret" <+> maybe empty pPrint v
+  pPrint QBE.Halt = text "hlt"
+
+instance Pretty QBE.Block where
+  pPrint (QBE.Block l phis _stmts jmp) =
+    pPrint l $+$ nest 4 instrs
+    where
+      phiInstrs = vcat (map pPrint phis)
+      jmpInstr = pPrint jmp
+
+      instrs = phiInstrs $+$ jmpInstr
+
+------------------------------------------------------------------------
+
+instance Pretty QBE.Linkage where
+  pPrint QBE.LExport = text "export"
+  pPrint QBE.LCommon = text "common"
+  pPrint QBE.LThread = text "thread"
+  pPrint (QBE.LSection secName flags) =
+    text "section" <+> qbeStr secName <+> maybe empty qbeStr flags
+
+instance Pretty QBE.FuncDef where
+  pPrint func =
+    vcat
+      [ linkage <+> funcDecl <+> lbrace,
+        funcBody,
+        rbrace
+      ]
+    where
+      linkage = hsep (map pPrint $ QBE.fLinkage func)
+
+      funcBody = vcat (map pPrint $ blkList func)
+      funcDecl =
+        text "function"
+          <+> maybe empty pPrint (QBE.fAbity func)
+          <+> (pPrint (QBE.fName func) <> parens params)
+
+      params = empty -- TODO
