@@ -1,0 +1,7 @@
+export common
+function w $somefunc(w %.1) {
+@start
+	jmp @ret
+@ret
+	ret 0
+}

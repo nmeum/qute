@@ -130,6 +130,16 @@ instance Pretty QBE.Linkage where
   pPrint (QBE.LSection secName flags) =
     text "section" <+> qbeStr secName <+> maybe empty qbeStr flags
 
+instance Pretty QBE.FuncParam where
+  pPrint (QBE.Regular ty ident) = pPrint ty <+> pPrint ident
+  pPrint (QBE.Env ident) = text "env" <+> pPrint ident
+  pPrint QBE.Variadic = text "..."
+
+instance Pretty QBE.FuncArg where
+  pPrint (QBE.ArgReg ty v) = pPrint ty <+> pPrint v
+  pPrint (QBE.ArgEnv v) = text "env" <+> pPrint v
+  pPrint QBE.ArgVar = text "..."
+
 instance Pretty QBE.FuncDef where
   pPrint func =
     vcat
@@ -146,4 +156,4 @@ instance Pretty QBE.FuncDef where
           <+> maybe empty pPrint (QBE.fAbity func)
           <+> (pPrint (QBE.fName func) <> parens params)
 
-      params = empty -- TODO
+      params = commaSep (map pPrint $ QBE.fParams func)
