@@ -12,6 +12,7 @@ module Language.QBE
     globalFuncs,
     Language.QBE.parse,
     ExecError (..),
+    qbeProg,
     parseAndFind,
   )
 where
@@ -63,11 +64,13 @@ parseDef =
 -- | A parsed QBE program, represented as a list of 'Definition' values.
 type Program = [Definition]
 
+-- Parse a QBE 'Program'.
+qbeProg :: Parser Program
+qbeProg = skipInitComments *> many parseDef <* eof
+
 -- | Wrapper to parse a QBE program using 'Text.ParserCombinators.Parsec.parse'.
 parse :: SourceName -> String -> Either ParseError Program
-parse =
-  Text.ParserCombinators.Parsec.parse
-    (skipInitComments *> many parseDef <* eof)
+parse = Text.ParserCombinators.Parsec.parse qbeProg
 
 -- | Utility function to obtain all functions defined in a QBE 'Program'.
 globalFuncs :: Program -> [QBE.FuncDef]
