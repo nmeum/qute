@@ -24,10 +24,10 @@ qbeStr _ = empty -- TODO
 commaSep :: [Doc] -> Doc
 commaSep = hsep . punctuate comma
 
-instr' :: Doc -> [QBE.Value] -> Doc
+instr' :: (Pretty a) => Doc -> [a] -> Doc
 instr' name args = name <+> commaSep (map pPrint args)
 
-instr :: String -> [QBE.Value] -> Doc
+instr :: (Pretty a) => String -> [a] -> Doc
 instr name = instr' (text name)
 
 assign :: (Pretty a) => QBE.LocalIdent -> a -> Doc -> Doc
@@ -104,6 +104,11 @@ instance Pretty QBE.Value where
 
 ------------------------------------------------------------------------
 
+instance Pretty QBE.AllocSize where
+  pPrint QBE.AllocWord = char '4'
+  pPrint QBE.AllocLong = char '8'
+  pPrint QBE.AllocLongLong = text "16"
+
 instance Pretty QBE.Instr where
   pPrint (QBE.Add a b) = instr "add" [a, b]
   pPrint (QBE.Sub a b) = instr "sub" [a, b]
@@ -119,6 +124,8 @@ instance Pretty QBE.Instr where
   pPrint (QBE.Sar a b) = instr "sar" [a, b]
   pPrint (QBE.Shr a b) = instr "shr" [a, b]
   pPrint (QBE.Shl a b) = instr "shl" [a, b]
+  pPrint (QBE.Alloc size v) = instr' (text "alloc" <> pPrint size) [v]
+  pPrint (QBE.Load ty v) = instr' (text "load" <> pPrint ty) [v]
   pPrint _ = error "not implemented" -- TODO
 
 instance Pretty QBE.VolatileInstr where
