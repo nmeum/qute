@@ -120,7 +120,10 @@ instance Pretty QBE.Instr where
 
 instance Pretty QBE.Statement where
   pPrint (QBE.Assign ident ty i) = assign ident ty (pPrint i)
-  pPrint (QBE.Call _ret _func _args) = error "not implemented" -- TODO
+  pPrint (QBE.Call mayRet func args) =
+    let funcArgs = commaSep $ map pPrint args
+        funcCall = text "call" <+> pPrint func <> parens funcArgs
+     in maybe id (uncurry assign) mayRet funcCall
   pPrint (QBE.Volatile _i) = error "not implemented" -- TODO
 
 ------------------------------------------------------------------------

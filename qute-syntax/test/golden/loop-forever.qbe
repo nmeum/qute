@@ -1,0 +1,5 @@
+function $loop() {
+@start
+	call $loop()
+	hlt
+}
