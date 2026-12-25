@@ -30,6 +30,9 @@ instr' name args = name <+> commaSep (map pPrint args)
 instr :: (Pretty a) => String -> [a] -> Doc
 instr name = instr' (text name)
 
+cmpInstr :: (Pretty a1, Pretty a2) => a1 -> a2 -> QBE.Value -> QBE.Value -> Doc
+cmpInstr ty op lhs rhs = instr' (char 'c' <> pPrint op <> pPrint ty) [lhs, rhs]
+
 assign :: (Pretty a) => QBE.LocalIdent -> a -> Doc -> Doc
 assign ident ty value =
   pPrint ident
@@ -109,6 +112,36 @@ instance Pretty QBE.AllocSize where
   pPrint QBE.AllocLong = char '8'
   pPrint QBE.AllocLongLong = text "16"
 
+instance Pretty QBE.FloatArg where
+  pPrint QBE.FDouble = char 'd'
+  pPrint QBE.FSingle = char 's'
+
+instance Pretty QBE.IntArg where
+  pPrint QBE.IWord = char 'w'
+  pPrint QBE.ILong = char 'l'
+
+instance Pretty QBE.IntCmpOp where
+  pPrint QBE.IEq = text "eq"
+  pPrint QBE.INe = text "ne"
+  pPrint QBE.ISle = text "sle"
+  pPrint QBE.ISlt = text "slt"
+  pPrint QBE.ISge = text "sge"
+  pPrint QBE.ISgt = text "sgt"
+  pPrint QBE.IUle = text "ule"
+  pPrint QBE.IUlt = text "ult"
+  pPrint QBE.IUge = text "uge"
+  pPrint QBE.IUgt = text "ugt"
+
+instance Pretty QBE.FloatCmpOp where
+  pPrint QBE.FEq = text "eq"
+  pPrint QBE.FNe = text "ne"
+  pPrint QBE.FLe = text "le"
+  pPrint QBE.FLt = text "lt"
+  pPrint QBE.FGe = text "ge"
+  pPrint QBE.FGt = text "gt"
+  pPrint QBE.FOrd = text "o"
+  pPrint QBE.FUnord = text "uo"
+
 instance Pretty QBE.Instr where
   pPrint (QBE.Add a b) = instr "add" [a, b]
   pPrint (QBE.Sub a b) = instr "sub" [a, b]
@@ -126,6 +159,9 @@ instance Pretty QBE.Instr where
   pPrint (QBE.Shl a b) = instr "shl" [a, b]
   pPrint (QBE.Alloc size v) = instr' (text "alloc" <> pPrint size) [v]
   pPrint (QBE.Load ty v) = instr' (text "load" <> pPrint ty) [v]
+  pPrint (QBE.CompareInt ty op lhs rhs) = cmpInstr ty op lhs rhs
+  pPrint (QBE.CompareFloat ty op lhs rhs) = cmpInstr ty op lhs rhs
+  pPrint (QBE.Copy v) = instr "copy" [v]
   pPrint _ = error "not implemented" -- TODO
 
 instance Pretty QBE.VolatileInstr where
