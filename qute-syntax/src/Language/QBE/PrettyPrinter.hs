@@ -19,6 +19,13 @@ import Prelude hiding ((<>))
 number :: Word64 -> Doc
 number = integer . toInteger
 
+-- TODO: Ensure that this always emits a strtod(3) compatible notation.
+floating :: (RealFloat a, Show a) => a -> Doc
+floating x
+  | isNaN x = text "nan"
+  | isInfinite x = text (if x > 0 then "inf" else "-inf")
+  | otherwise = text (show x)
+
 qbeStr :: String -> Doc
 qbeStr _ = empty -- TODO
 
@@ -94,8 +101,8 @@ instance Pretty QBE.Abity where
 
 instance Pretty QBE.Const where
   pPrint (QBE.Number n) = number n
-  pPrint (QBE.SFP _f) = error "here" -- TODO
-  pPrint (QBE.DFP _d) = error "here" -- TODO
+  pPrint (QBE.SFP f) = text "s_" <> floating f
+  pPrint (QBE.DFP d) = text "d_" <> floating d
   pPrint (QBE.Global ident) = pPrint ident
 
 instance Pretty QBE.DynConst where
