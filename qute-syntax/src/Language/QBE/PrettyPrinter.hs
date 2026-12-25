@@ -24,8 +24,11 @@ qbeStr _ = empty -- TODO
 commaSep :: [Doc] -> Doc
 commaSep = hsep . punctuate comma
 
+instrDoc :: Doc -> [Doc] -> Doc
+instrDoc name args = name <+> commaSep args
+
 instr' :: (Pretty a) => Doc -> [a] -> Doc
-instr' name args = name <+> commaSep (map pPrint args)
+instr' name args = instrDoc name (map pPrint args)
 
 instr :: (Pretty a) => String -> [a] -> Doc
 instr name = instr' (text name)
@@ -188,6 +191,7 @@ signChar False = char 'u'
 instance Pretty QBE.VolatileInstr where
   pPrint (QBE.Store ty v addr) = instr' (text "store" <> pPrint ty) [v, addr]
   pPrint (QBE.VAStart v) = instr "vastart" [v]
+  pPrint (QBE.Blit src dst n) = instrDoc (text "blit") [pPrint src, pPrint dst, number n]
   pPrint _ = error "not implemented" -- TODO
 
 instance Pretty QBE.Statement where

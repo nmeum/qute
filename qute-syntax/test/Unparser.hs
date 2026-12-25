@@ -45,5 +45,6 @@ mkUnparser =
       mkTest "minimal-store-instr",
       mkTest "alloc-store-and-load",
       mkTest "factorial",
-      mkTest "ftrunc"
+      mkTest "ftrunc",
+      mkTest "blit"
     ]
