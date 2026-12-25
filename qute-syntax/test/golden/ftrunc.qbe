@@ -1,0 +1,6 @@
+export function d $ftrunc(d %f) {
+@ftrunc
+	%l0 =w dtosi %f
+	%rt =d swtof %l0
+	ret %rt
+}
