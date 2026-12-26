@@ -49,5 +49,8 @@ mkUnparser =
       mkTest "blit",
       mkTest "dbgloc",
       mkTest "floating-minimal",
-      mkTest "strlit"
+      mkTest "strlit",
+      mkTest "data",
+      mkTest "empty-definitions",
+      mkTest "type"
     ]
