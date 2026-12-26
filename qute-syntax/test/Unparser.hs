@@ -4,7 +4,7 @@
 
 module Unparser (mkUnparser) where
 
-import Language.QBE (globalFuncs, qbeProg)
+import Language.QBE (qbeProg)
 import Language.QBE.PrettyPrinter ()
 import System.FilePath ((</>))
 import Test.Tasty
@@ -19,7 +19,7 @@ reParse fp = do
   doc <-
     -- TODO: Unparse the whole program, not just the FuncDef's.
     case prog of
-      Right p -> pure $ concatMap (show . pPrint) (globalFuncs p)
+      Right p -> pure $ concatMap (show . pPrint) p
       Left err -> fail (show err)
 
   let prog' = parse qbeProg "" doc
