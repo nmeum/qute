@@ -52,6 +52,9 @@ assign ident ty value =
     <> pPrint ty
     <+> value
 
+alignment :: Maybe Word64 -> Doc
+alignment = maybe empty ((text "align" <+>) . number)
+
 ------------------------------------------------------------------------
 
 instance Pretty QBE.UserIdent where
@@ -238,6 +241,26 @@ instance Pretty QBE.Block where
       jmpInstr = pPrint jmp
 
       instrs = phiInstrs $+$ regInstrs $+$ jmpInstr
+
+------------------------------------------------------------------------
+
+fields :: [QBE.Field] -> Doc
+fields = braces . commaSep . map field
+  where
+    field (ty, count) = pPrint ty <+> maybe empty number count
+
+instance Pretty QBE.AggType where
+  pPrint (QBE.ARegular f) = fields f
+  pPrint (QBE.AUnion variants) = braces $ hsep (map fields variants)
+  pPrint (QBE.AOpaque size) = braces (number size)
+
+instance Pretty QBE.TypeDef where
+  pPrint (QBE.TypeDef ident align ty) =
+    text "type"
+      <+> pPrint ident
+      <+> equals
+      <+> alignment align
+      <+> pPrint ty
 
 ------------------------------------------------------------------------
 
