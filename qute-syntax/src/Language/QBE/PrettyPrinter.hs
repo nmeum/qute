@@ -30,11 +30,11 @@ floating x
 qbeStr :: String -> Doc
 qbeStr str = doubleQuotes (text str)
 
-commaSep :: [Doc] -> Doc
-commaSep = hsep . punctuate comma
+commaHSep :: [Doc] -> Doc
+commaHSep = hsep . punctuate comma
 
 instrDoc :: Doc -> [Doc] -> Doc
-instrDoc name args = name <+> commaSep args
+instrDoc name args = name <+> commaHSep args
 
 instr' :: (Pretty a) => Doc -> [a] -> Doc
 instr' name args = instrDoc name (map pPrint args)
@@ -211,7 +211,7 @@ instance Pretty QBE.VolatileInstr where
 instance Pretty QBE.Statement where
   pPrint (QBE.Assign ident ty inst) = assign ident ty (pPrint inst)
   pPrint (QBE.Call mayRet func args) =
-    let funcArgs = commaSep $ map pPrint args
+    let funcArgs = commaHSep $ map pPrint args
         funcCall = text "call" <+> pPrint func <> parens funcArgs
      in maybe id (uncurry assign) mayRet funcCall
   pPrint (QBE.Volatile inst) = pPrint inst
@@ -220,7 +220,7 @@ instance Pretty QBE.Statement where
 
 instance Pretty QBE.Phi where
   pPrint (QBE.Phi ident ty labels) =
-    let inst = text "phi" <+> commaSep (map arg $ Map.toList labels)
+    let inst = text "phi" <+> commaHSep (map arg $ Map.toList labels)
      in assign ident ty inst
     where
       arg :: (QBE.BlockIdent, QBE.Value) -> Doc
@@ -228,7 +228,7 @@ instance Pretty QBE.Phi where
 
 instance Pretty QBE.JumpInstr where
   pPrint (QBE.Jump l) = text "jmp" <+> pPrint l
-  pPrint (QBE.Jnz v l1 l2) = text "jnz" <+> commaSep [pPrint v, pPrint l1, pPrint l2]
+  pPrint (QBE.Jnz v l1 l2) = text "jnz" <+> commaHSep [pPrint v, pPrint l1, pPrint l2]
   pPrint (QBE.Return v) = text "ret" <+> maybe empty pPrint v
   pPrint QBE.Halt = text "hlt"
 
@@ -245,7 +245,7 @@ instance Pretty QBE.Block where
 ------------------------------------------------------------------------
 
 fields :: [QBE.Field] -> Doc
-fields = braces . commaSep . map field
+fields = braces . commaHSep . map field
   where
     field (ty, count) = pPrint ty <+> maybe empty number count
 
@@ -284,7 +284,7 @@ instance Pretty QBE.DataDef where
   pPrint (QBE.DataDef link ident align objects) =
     vcat
       [ linkage <+> dataDecl <+> equals <+> alignment align <+> lbrace,
-        nest 4 (commaSep $ map pPrint objects),
+        nest 4 (commaHSep $ map pPrint objects),
         rbrace
       ]
     where
@@ -319,7 +319,7 @@ instance Pretty QBE.FuncDef where
           <+> maybe empty pPrint (QBE.fAbity func)
           <+> (pPrint (QBE.fName func) <> parens params)
 
-      params = commaSep (map pPrint $ QBE.fParams func)
+      params = commaHSep (map pPrint $ QBE.fParams func)
 
 ------------------------------------------------------------------------
 
