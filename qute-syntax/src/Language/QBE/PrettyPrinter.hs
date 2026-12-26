@@ -33,6 +33,9 @@ qbeStr str = doubleQuotes (text str)
 commaHSep :: [Doc] -> Doc
 commaHSep = hsep . punctuate comma
 
+commaVSep :: [Doc] -> Doc
+commaVSep = vcat . punctuate comma
+
 instrDoc :: Doc -> [Doc] -> Doc
 instrDoc name args = name <+> commaHSep args
 
@@ -284,7 +287,7 @@ instance Pretty QBE.DataDef where
   pPrint (QBE.DataDef link ident align objects) =
     vcat
       [ linkage <+> dataDecl <+> equals <+> alignment align <+> lbrace,
-        nest 4 (commaHSep $ map pPrint objects),
+        nest 4 (commaVSep $ map pPrint objects),
         rbrace
       ]
     where
