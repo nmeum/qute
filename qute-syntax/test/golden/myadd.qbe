@@ -1,0 +1,5 @@
+function w $myadd(w %.1, w %.2) {
+@start
+	%.3 =w add %.1, %.2
+	ret %.3
+}

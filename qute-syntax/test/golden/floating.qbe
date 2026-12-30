@@ -1,0 +1,17 @@
+export
+function $myfunc() {
+@start.1
+@body.2
+	%.1 =s copy s_23.42
+	%.2 =d copy d_23.42
+	%.3 =d copy d_23.420000000000002
+	%.4 =d copy d_nan
+	%.5 =d copy d_-nan
+	%.6 =d copy d_inf
+	%.7 =d copy d_-inf
+	%.8 =s copy s_nan
+	%.9 =s copy s_-nan
+	%.10 =s copy s_inf
+	%.11 =s copy s_-inf
+	hlt
+}

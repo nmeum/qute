@@ -10,15 +10,19 @@ module Language.QBE
     localDefs,
     typeDefs,
     globalFuncs,
+    blkList,
     Language.QBE.parse,
     ExecError (..),
+    qbeProg,
     parseAndFind,
   )
 where
 
 import Control.Monad.Catch (Exception, MonadThrow, throwM)
 import Data.List (find)
-import Data.Maybe (mapMaybe)
+import Data.Map (Map)
+import Data.Map qualified as Map
+import Data.Maybe (fromJust, mapMaybe)
 import Language.QBE.Parser (dataDef, fileDef, funcDef, skipInitComments, typeDef)
 import Language.QBE.Types qualified as QBE
 import Text.ParserCombinators.Parsec
@@ -63,11 +67,13 @@ parseDef =
 -- | A parsed QBE program, represented as a list of 'Definition' values.
 type Program = [Definition]
 
+-- Parse a QBE 'Program'.
+qbeProg :: Parser Program
+qbeProg = skipInitComments *> many parseDef <* eof
+
 -- | Wrapper to parse a QBE program using 'Text.ParserCombinators.Parsec.parse'.
 parse :: SourceName -> String -> Either ParseError Program
-parse =
-  Text.ParserCombinators.Parsec.parse
-    (skipInitComments *> many parseDef <* eof)
+parse = Text.ParserCombinators.Parsec.parse qbeProg
 
 -- | Utility function to obtain all functions defined in a QBE 'Program'.
 globalFuncs :: Program -> [QBE.FuncDef]
@@ -100,6 +106,38 @@ typeDefs = mapMaybe go
     go :: Definition -> Maybe QBE.UserIdent
     go (DefType ty) = Just $ QBE.aggName ty
     go _ = Nothing
+
+------------------------------------------------------------------------
+
+blkList' :: Map QBE.BlockIdent QBE.Block -> QBE.FuncDef -> QBE.Block -> Map QBE.BlockIdent QBE.Block
+blkList' visited func blk
+  | QBE.label blk `Map.member` visited = visited
+  | otherwise =
+      case QBE.term blk of
+        QBE.Jump nxt ->
+          let nxtBlk = getBlock nxt
+           in blkList' (markVisit blk) func nxtBlk
+        QBE.Jnz _ ifT ifF ->
+          let ifTBlk = getBlock ifT
+              ifFBlk = getBlock ifF
+           in blkList'
+                (blkList' (markVisit blk) func ifTBlk)
+                func
+                ifFBlk
+        _ -> markVisit blk
+  where
+    markVisit :: QBE.Block -> Map QBE.BlockIdent QBE.Block
+    markVisit b = Map.insert (QBE.label b) b visited
+
+    getBlock :: QBE.BlockIdent -> QBE.Block
+    getBlock = fromJust . (`Map.lookup` QBE.fBlock func)
+
+-- List of all 'QBE.Block' reachable from the 'QBE.fEntry' of the 'QBE.FuncDef'.
+-- The 'QBE.fEntry' is guaranteed to be the first element of the returned list.
+blkList :: QBE.FuncDef -> [QBE.Block]
+blkList func =
+  let entry = QBE.fEntry func
+   in entry : Map.elems (blkList' Map.empty func entry)
 
 ------------------------------------------------------------------------
 

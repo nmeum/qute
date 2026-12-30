@@ -3,8 +3,8 @@ name:               qute-syntax
 version:            0.1.0
 synopsis:           This package provides a parser for the QBE intermediate language.
 description:
-  This library provides a parser for the [QBE intermediate language](https://c9x.me/compile/)
-  and algebraic data types to represent various QBE constructs. This package is the foundation
+  This library provides a parser and unparser for the [QBE intermediate language](https://c9x.me/compile/)
+  as well as algebraic data types to represent various QBE constructs. This package is the foundation
   of the [Qute](https://hackage.haskell.org/package/qute) software analysis framework.
 license:            GPL-3.0-only AND BSD-2-Clause AND MIT
 -- license-file:
@@ -38,13 +38,15 @@ library
       Language.QBE,
       Language.QBE.Types,
       Language.QBE.Uses,
-      Language.QBE.Parser
+      Language.QBE.Parser,
+      Language.QBE.PrettyPrinter
 
     build-depends:
       base,
       parsec,
       containers,
-      exceptions
+      exceptions,
+      pretty
 
 test-suite qute-syntax-test
     import:           warnings
@@ -55,6 +57,7 @@ test-suite qute-syntax-test
 
     other-modules:
       Parser,
+      Unparser,
       Golden,
       Types
 
@@ -66,6 +69,7 @@ test-suite qute-syntax-test
         filepath,
         containers,
         directory,
+        pretty,
         tasty        >=1.4.3,
         tasty-hunit  >=0.10,
         tasty-golden >=2.3.5,

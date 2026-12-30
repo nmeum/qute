@@ -1,0 +1,5 @@
+function w $loop(w %.1) {
+@start
+	%someval =w call $somefunc(w %.1)
+	ret %someval
+}

@@ -1,0 +1,10 @@
+section "foo"
+function $myfunc1() {
+@start
+hlt
+}
+section "foo\"bar\""
+function $myfunc2() {
+@start
+hlt
+}

@@ -1,0 +1,10 @@
+function $main() {
+@body.3
+	dbgloc 7, 25
+	dbgloc 8, 14
+	dbgloc 8, 32
+	dbgloc 8, 32
+	dbgloc 8, 48
+	%.7 =l call $types.c.nulstr(:type.10 $strliteral.8)
+	ret
+}
