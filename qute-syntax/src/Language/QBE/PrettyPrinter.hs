@@ -112,6 +112,12 @@ instance Pretty QBE.AllocSize where
   pPrint QBE.AllocLong = char '8'
   pPrint QBE.AllocLongLong = text "16"
 
+instance Pretty QBE.ExtArg where
+  pPrint QBE.ExtSingle = text "s"
+  pPrint (QBE.ExtSubWord ty) = pPrint ty
+  pPrint QBE.ExtSignedWord = text "sw"
+  pPrint QBE.ExtUnsignedWord = text "uw"
+
 instance Pretty QBE.FloatArg where
   pPrint QBE.FDouble = char 'd'
   pPrint QBE.FSingle = char 's'
@@ -161,8 +167,23 @@ instance Pretty QBE.Instr where
   pPrint (QBE.Load ty v) = instr' (text "load" <> pPrint ty) [v]
   pPrint (QBE.CompareInt ty op lhs rhs) = cmpInstr ty op lhs rhs
   pPrint (QBE.CompareFloat ty op lhs rhs) = cmpInstr ty op lhs rhs
+  pPrint (QBE.Ext ty v) = instr' (text "ext" <> pPrint ty) [v]
+  pPrint (QBE.FloatToInt ty signed v) =
+    -- stosi, stoui, dtosi, dtoui, …
+    let inst = pPrint ty <> text "to" <> signChar signed <> char 'i'
+     in instr' inst [v]
+  pPrint (QBE.IntToFloat ty signed v) =
+    -- swtof, uwtof, sltof, ultof, …
+    let inst = signChar signed <> pPrint ty <> text "tof"
+     in instr' inst [v]
+  pPrint (QBE.TruncDouble v) = instr "truncd" [v]
+  pPrint (QBE.Cast v) = instr "cast" [v]
   pPrint (QBE.Copy v) = instr "copy" [v]
-  pPrint _ = error "not implemented" -- TODO
+  pPrint (QBE.VAArg v) = instr "vaarg" [v]
+
+signChar :: Bool -> Doc
+signChar True = char 's'
+signChar False = char 'u'
 
 instance Pretty QBE.VolatileInstr where
   pPrint (QBE.Store ty v addr) = instr' (text "store" <> pPrint ty) [v, addr]
