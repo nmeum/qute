@@ -27,7 +27,7 @@ commaSep = hsep . punctuate comma
 instr :: String -> [QBE.Value] -> Doc
 instr name args = text name <+> commaSep (map pPrint args)
 
-assign :: QBE.LocalIdent -> QBE.BaseType -> Doc -> Doc
+assign :: (Pretty a) => QBE.LocalIdent -> a -> Doc -> Doc
 assign ident ty value =
   pPrint ident
     <+> equals
