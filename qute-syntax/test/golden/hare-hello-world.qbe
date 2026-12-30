@@ -194,10 +194,8 @@ function $main() {
 	dbgloc 12, 40
 	call $rt.abort_fixed(l $strliteral.0, l 12, l 40, l 5)
 	hlt
-@.73
 @.60
 	jmp @.31
-@.74
 @.31
 @after.24
 	%.27 =l add %.27, 24
@@ -205,7 +203,6 @@ function $main() {
 @else.25
 @.23
 	jmp @.4
-@.75
 @.4
 	ret
 }
