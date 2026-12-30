@@ -271,6 +271,28 @@ instance Pretty QBE.Linkage where
   pPrint (QBE.LSection secName flags) =
     text "section" <+> qbeStr secName <+> maybe empty qbeStr flags
 
+instance Pretty QBE.DataObj where
+  pPrint (QBE.OItem ty items) = pPrint ty <+> hsep (map pPrint items)
+  pPrint (QBE.OZeroFill size) = char 'z' <+> number size
+
+instance Pretty QBE.DataItem where
+  pPrint (QBE.DSymOff ident off) = pPrint ident <+> char '+' <+> number off
+  pPrint (QBE.DString str) = qbeStr str
+  pPrint (QBE.DConst c) = pPrint c
+
+instance Pretty QBE.DataDef where
+  pPrint (QBE.DataDef link ident align objects) =
+    vcat
+      [ linkage <+> dataDecl <+> equals <+> alignment align <+> lbrace,
+        nest 4 (commaSep $ map pPrint objects),
+        rbrace
+      ]
+    where
+      linkage = hsep (map pPrint link)
+      dataDecl = text "data" <+> pPrint ident
+
+------------------------------------------------------------------------
+
 instance Pretty QBE.FuncParam where
   pPrint (QBE.Regular ty ident) = pPrint ty <+> pPrint ident
   pPrint (QBE.Env ident) = text "env" <+> pPrint ident
