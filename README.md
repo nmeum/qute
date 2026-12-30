@@ -63,14 +63,14 @@ $ guix time-machine -C .guix/channels.scm -- install -L .guix/modules/ qute-cli 
 ```
 
 Afterwards, if Guix is configured correctly, the aforementioned program components (`qute` and `qute-symex`) should be available in your `$PATH`.
-Note that you can also install additional packages, for example, the [cproc][guix cproc] or [simple-cc][guix simple-cc] QBE-based C compilers this way.
+Note that you can also install additional packages (e.g., the [cproc][guix cproc] or [simple-cc][guix simple-cc] QBE-based C compilers) this way.
 
 ### Demonstration
 
 Qute shines when used as a library to implement custom static and dynamic analysis techniques based on QBE.
 For details in this regard, refer to the [Hackage documentation][Hackage qute] of the provided Haskell libraries.
 Additionally, the [`qute-cli`][Hackage qute-cli] package provides several program components which can be used without writing your own Haskell code.
-The following subsections demonstrate the utilization of this program components.
+The following subsections demonstrate the utilization of these program components.
 
 #### Concrete Execution
 
@@ -102,7 +102,7 @@ main(void)
 }
 ```
 
-In order to concretly execute this program using `qute`, we need to obtain an equivalent representation in QBE.
+In order to concretely execute this program using `qute`, we need to obtain an equivalent representation in QBE.
 To this end, we can invoke the [cproc] compiler as follows:
 
 ```
@@ -117,7 +117,7 @@ $ echo $?
 42
 ```
 
-Note that `qute` also supports more sophisticated output function, such as `printf(3)`.
+Note that `qute` also supports more sophisticated output functions, such as `printf(3)`.
 Unfortunately, using such functions requires compiling a C standard library to a QBE representation.
 Currently, [SCC's libc][SCC] is used for this purpose.
 More information is [available separately][SCC Qute].
@@ -183,7 +183,7 @@ Amount of paths: 2
 
 This indicates that we found two execution paths through our program based on the symbolic variable `a`.
 Due to the `--test-cases` option, `qute-symex` will create a `tests/` directory that contains test inputs in the [ktest format][KLEE ktest], one for each execution path (`--write-all`).
-These files can be inspected with the `ktest-tool` from [KLEE] (which is included in the Guix development environment described below).
+These files can be inspected with the `ktest-tool` from [KLEE], which is included in the Guix environment.
 For example:
 
 ```
