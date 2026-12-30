@@ -1,0 +1,4 @@
+export function w $main() {
+@body
+    jmp @body
+}
