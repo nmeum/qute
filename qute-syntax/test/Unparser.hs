@@ -47,5 +47,6 @@ mkUnparser =
       mkTest "factorial",
       mkTest "ftrunc",
       mkTest "blit",
-      mkTest "dbgloc"
+      mkTest "dbgloc",
+      mkTest "floating"
     ]
