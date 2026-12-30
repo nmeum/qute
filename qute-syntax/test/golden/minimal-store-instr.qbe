@@ -1,0 +1,5 @@
+export function $mystore(l %ptr) {
+@body
+	storew 42, %ptr
+	ret
+}

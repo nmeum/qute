@@ -41,5 +41,6 @@ mkUnparser =
       mkTest "func-with-params-and-linkage",
       mkTest "myadd",
       mkTest "loop-forever",
-      mkTest "call-function-with-return-value"
+      mkTest "call-function-with-return-value",
+      mkTest "minimal-store-instr"
     ]

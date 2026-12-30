@@ -24,8 +24,11 @@ qbeStr _ = empty -- TODO
 commaSep :: [Doc] -> Doc
 commaSep = hsep . punctuate comma
 
+instr' :: Doc -> [QBE.Value] -> Doc
+instr' name args = name <+> commaSep (map pPrint args)
+
 instr :: String -> [QBE.Value] -> Doc
-instr name args = text name <+> commaSep (map pPrint args)
+instr name = instr' (text name)
 
 assign :: (Pretty a) => QBE.LocalIdent -> a -> Doc -> Doc
 assign ident ty value =
@@ -118,13 +121,18 @@ instance Pretty QBE.Instr where
   pPrint (QBE.Shl a b) = instr "shl" [a, b]
   pPrint _ = error "not implemented" -- TODO
 
+instance Pretty QBE.VolatileInstr where
+  pPrint (QBE.Store ty v addr) = instr' (text "store" <> pPrint ty) [v, addr]
+  pPrint (QBE.VAStart v) = instr "vastart" [v]
+  pPrint _ = error "not implemented" -- TODO
+
 instance Pretty QBE.Statement where
-  pPrint (QBE.Assign ident ty i) = assign ident ty (pPrint i)
+  pPrint (QBE.Assign ident ty inst) = assign ident ty (pPrint inst)
   pPrint (QBE.Call mayRet func args) =
     let funcArgs = commaSep $ map pPrint args
         funcCall = text "call" <+> pPrint func <> parens funcArgs
      in maybe id (uncurry assign) mayRet funcCall
-  pPrint (QBE.Volatile _i) = error "not implemented" -- TODO
+  pPrint (QBE.Volatile inst) = pPrint inst
 
 ------------------------------------------------------------------------
 
