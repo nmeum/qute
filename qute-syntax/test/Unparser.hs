@@ -52,5 +52,6 @@ mkUnparser =
       mkTest "data",
       mkTest "empty-definitions",
       mkTest "type",
-      mkTest "block-loop"
+      mkTest "block-loop",
+      mkTest "hare-hello-world"
     ]
