@@ -26,8 +26,9 @@ floating x
   | isInfinite x = text (if x > 0 then "inf" else "-inf")
   | otherwise = text (show x)
 
+-- TODO: Proper custom implementation aligned with QBE parser, supporting escaping etc.
 qbeStr :: String -> Doc
-qbeStr _ = empty -- TODO
+qbeStr str = doubleQuotes (text str)
 
 commaSep :: [Doc] -> Doc
 commaSep = hsep . punctuate comma
