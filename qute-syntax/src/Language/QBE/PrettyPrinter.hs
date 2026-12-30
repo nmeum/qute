@@ -24,6 +24,9 @@ qbeStr _ = empty -- TODO
 commaSep :: [Doc] -> Doc
 commaSep = hsep . punctuate comma
 
+instr :: String -> [QBE.Value] -> Doc
+instr name args = text name <+> commaSep (map pPrint args)
+
 assign :: QBE.LocalIdent -> QBE.BaseType -> Doc -> Doc
 assign ident ty value =
   pPrint ident
@@ -81,8 +84,8 @@ instance Pretty QBE.Abity where
 
 instance Pretty QBE.Const where
   pPrint (QBE.Number n) = number n
-  pPrint (QBE.SFP f) = error "here" -- TODO
-  pPrint (QBE.DFP d) = error "here" -- TODO
+  pPrint (QBE.SFP _f) = error "here" -- TODO
+  pPrint (QBE.DFP _d) = error "here" -- TODO
   pPrint (QBE.Global ident) = pPrint ident
 
 instance Pretty QBE.DynConst where
@@ -98,10 +101,34 @@ instance Pretty QBE.Value where
 
 ------------------------------------------------------------------------
 
+instance Pretty QBE.Instr where
+  pPrint (QBE.Add a b) = instr "add" [a, b]
+  pPrint (QBE.Sub a b) = instr "sub" [a, b]
+  pPrint (QBE.Div a b) = instr "div" [a, b]
+  pPrint (QBE.Mul a b) = instr "mul" [a, b]
+  pPrint (QBE.Neg a) = instr "neg" [a]
+  pPrint (QBE.URem a b) = instr "urem" [a, b]
+  pPrint (QBE.Rem a b) = instr "rem" [a, b]
+  pPrint (QBE.UDiv a b) = instr "udiv" [a, b]
+  pPrint (QBE.Or a b) = instr "or" [a, b]
+  pPrint (QBE.Xor a b) = instr "xor" [a, b]
+  pPrint (QBE.And a b) = instr "and" [a, b]
+  pPrint (QBE.Sar a b) = instr "sar" [a, b]
+  pPrint (QBE.Shr a b) = instr "shr" [a, b]
+  pPrint (QBE.Shl a b) = instr "shl" [a, b]
+  pPrint _ = error "not implemented" -- TODO
+
+instance Pretty QBE.Statement where
+  pPrint (QBE.Assign ident ty i) = assign ident ty (pPrint i)
+  pPrint (QBE.Call _ret _func _args) = error "not implemented" -- TODO
+  pPrint (QBE.Volatile _i) = error "not implemented" -- TODO
+
+------------------------------------------------------------------------
+
 instance Pretty QBE.Phi where
   pPrint (QBE.Phi ident ty labels) =
-    let instr = text "phi" <+> commaSep (map arg $ Map.toList labels)
-     in assign ident ty instr
+    let inst = text "phi" <+> commaSep (map arg $ Map.toList labels)
+     in assign ident ty inst
     where
       arg :: (QBE.BlockIdent, QBE.Value) -> Doc
       arg (l, v) = pPrint l <+> pPrint v
@@ -113,13 +140,14 @@ instance Pretty QBE.JumpInstr where
   pPrint QBE.Halt = text "hlt"
 
 instance Pretty QBE.Block where
-  pPrint (QBE.Block l phis _stmts jmp) =
+  pPrint (QBE.Block l phis stmts jmp) =
     pPrint l $+$ nest 4 instrs
     where
       phiInstrs = vcat (map pPrint phis)
+      regInstrs = vcat (map pPrint stmts)
       jmpInstr = pPrint jmp
 
-      instrs = phiInstrs $+$ jmpInstr
+      instrs = phiInstrs $+$ regInstrs $+$ jmpInstr
 
 ------------------------------------------------------------------------
 

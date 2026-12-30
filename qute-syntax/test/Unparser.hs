@@ -38,5 +38,6 @@ mkUnparser =
   testGroup
     "Tests for the QBE PrettyPrinter"
     [ mkTest "jump-around",
-      mkTest "func-with-params-and-linkage"
+      mkTest "func-with-params-and-linkage",
+      mkTest "myadd"
     ]
