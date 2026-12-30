@@ -13,7 +13,7 @@ import Data.Word (Word64)
 import Language.QBE (Definition (DefData, DefFile, DefFunc, DefType), blkList)
 import Language.QBE.Types qualified as QBE
 import Text.PrettyPrint
-import Text.PrettyPrint.HughesPJClass (Pretty (pPrint))
+import Text.PrettyPrint.HughesPJClass (Pretty (pPrint, pPrintList))
 import Prelude hiding ((<>))
 
 number :: Word64 -> Doc
@@ -331,3 +331,5 @@ instance Pretty Definition where
   pPrint (DefType t) = pPrint t
   pPrint (DefFunc f) = pPrint f
   pPrint (DefFile f) = text "dbgfile" <+> qbeStr f
+
+  pPrintList _ = vcat . map pPrint

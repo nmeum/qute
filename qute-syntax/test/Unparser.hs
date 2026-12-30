@@ -11,15 +11,14 @@ import Test.Tasty
 import Test.Tasty.HUnit
 import Text.Parsec.String (parseFromFile)
 import Text.ParserCombinators.Parsec (parse)
-import Text.PrettyPrint.HughesPJClass (Pretty (pPrint))
+import Text.PrettyPrint.HughesPJClass (Pretty (pPrintList), PrettyLevel (PrettyLevel))
 
 reParse :: FilePath -> IO ()
 reParse fp = do
   prog <- parseFromFile qbeProg fp
   doc <-
-    -- TODO: Unparse the whole program, not just the FuncDef's.
     case prog of
-      Right p -> pure $ concatMap (show . pPrint) p
+      Right p -> pure $ show (pPrintList (PrettyLevel 0) p)
       Left err -> fail (show err)
 
   let prog' = parse qbeProg "" doc
