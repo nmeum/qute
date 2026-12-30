@@ -12,6 +12,7 @@ import System.Directory (findExecutable)
 import System.IO (hPutStrLn, stderr)
 import Test.Tasty
 import Types
+import Unparser
 
 main :: IO ()
 main = do
@@ -29,4 +30,4 @@ tests hasQBE =
           else baseTests
    in testGroup "Tests" testTree
   where
-    baseTests = [mkParser, typesTests]
+    baseTests = [mkParser, mkUnparser, typesTests]

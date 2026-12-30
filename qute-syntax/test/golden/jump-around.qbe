@@ -1,0 +1,8 @@
+export function w $main() {
+@body.22
+    jmp @logic_true.23
+@logic_true.23
+    jmp @logic_join.25
+@logic_join.25
+    ret 0
+}

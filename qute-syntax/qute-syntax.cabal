@@ -38,13 +38,15 @@ library
       Language.QBE,
       Language.QBE.Types,
       Language.QBE.Uses,
-      Language.QBE.Parser
+      Language.QBE.Parser,
+      Language.QBE.PrettyPrinter
 
     build-depends:
       base,
       parsec,
       containers,
-      exceptions
+      exceptions,
+      pretty
 
 test-suite qute-syntax-test
     import:           warnings
@@ -55,6 +57,7 @@ test-suite qute-syntax-test
 
     other-modules:
       Parser,
+      Unparser,
       Golden,
       Types
 
@@ -66,6 +69,7 @@ test-suite qute-syntax-test
         filepath,
         containers,
         directory,
+        pretty,
         tasty        >=1.4.3,
         tasty-hunit  >=0.10,
         tasty-golden >=2.3.5,
