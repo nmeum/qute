@@ -8,6 +8,7 @@
 module Language.QBE.PrettyPrinter where
 
 import Data.Map qualified as Map
+import Data.Maybe (catMaybes)
 import Data.Word (Word64)
 import Language.QBE (blkList)
 import Language.QBE.Types qualified as QBE
@@ -192,7 +193,9 @@ instance Pretty QBE.VolatileInstr where
   pPrint (QBE.Store ty v addr) = instr' (text "store" <> pPrint ty) [v, addr]
   pPrint (QBE.VAStart v) = instr "vastart" [v]
   pPrint (QBE.Blit src dst n) = instrDoc (text "blit") [pPrint src, pPrint dst, number n]
-  pPrint _ = error "not implemented" -- TODO
+  pPrint (QBE.DBGLoc file line col) =
+    let args = [Just file, Just line, col]
+     in instrDoc (text "dbgloc") $ map number (catMaybes args)
 
 instance Pretty QBE.Statement where
   pPrint (QBE.Assign ident ty inst) = assign ident ty (pPrint inst)
