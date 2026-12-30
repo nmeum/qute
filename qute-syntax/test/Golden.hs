@@ -78,5 +78,6 @@ goldenTests =
       runTest "float-literal-plus-sign",
       runTest "hare-hello-world",
       runTest "dynconst",
-      runTest "scc-prime-numbers"
+      runTest "scc-prime-numbers",
+      runTest "floating"
     ]

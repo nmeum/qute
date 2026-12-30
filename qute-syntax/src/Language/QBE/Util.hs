@@ -39,9 +39,12 @@ float :: (Floating f, Read f) => Parser f
 float = do
   _ <- skipSpace
   s <- sign
-  -- TODO: Support infininty and NaN
-  (decimal <|> hexnum) >>= fractExponent . s
+  let num = (decimal <|> hexnum) >>= fractExponent
+   in s <$> ((inf <$> string "inf") <|> (nan <$> string "nan") <|> num)
   where
+    inf = const (1 / 0)
+    nan = const (0 / 0)
+
     -- See musl's isspace(3) implementation.
     skipSpace :: Parser ()
     skipSpace = skipMany $ oneOf " \t\n\v\f\r"
