@@ -51,5 +51,6 @@ mkUnparser =
       mkTest "strlit",
       mkTest "data",
       mkTest "empty-definitions",
-      mkTest "type"
+      mkTest "type",
+      mkTest "block-loop"
     ]

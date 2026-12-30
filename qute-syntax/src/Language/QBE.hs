@@ -20,6 +20,7 @@ where
 
 import Control.Monad.Catch (Exception, MonadThrow, throwM)
 import Data.List (find)
+import Data.Map (Map)
 import Data.Map qualified as Map
 import Data.Maybe (fromJust, mapMaybe)
 import Language.QBE.Parser (dataDef, fileDef, funcDef, skipInitComments, typeDef)
@@ -108,18 +109,26 @@ typeDefs = mapMaybe go
 
 ------------------------------------------------------------------------
 
-blkList' :: QBE.FuncDef -> QBE.Block -> [QBE.Block]
-blkList' func blk =
-  case QBE.term blk of
-    QBE.Jump nxt ->
-      let nxtBlk = getBlock nxt
-       in nxtBlk : blkList' func nxtBlk
-    QBE.Jnz _ ifT ifF ->
-      let ifTBlk = getBlock ifT
-          ifFBlk = getBlock ifF
-       in (ifTBlk : blkList' func ifTBlk) ++ (ifFBlk : blkList' func ifFBlk)
-    _ -> []
+blkList' :: Map QBE.BlockIdent QBE.Block -> QBE.FuncDef -> QBE.Block -> Map QBE.BlockIdent QBE.Block
+blkList' visited func blk
+  | QBE.label blk `Map.member` visited = visited
+  | otherwise =
+      case QBE.term blk of
+        QBE.Jump nxt ->
+          let nxtBlk = getBlock nxt
+           in blkList' (markVisit blk) func nxtBlk
+        QBE.Jnz _ ifT ifF ->
+          let ifTBlk = getBlock ifT
+              ifFBlk = getBlock ifF
+           in blkList'
+                (blkList' (markVisit blk) func ifTBlk)
+                func
+                ifFBlk
+        _ -> markVisit blk
   where
+    markVisit :: QBE.Block -> Map QBE.BlockIdent QBE.Block
+    markVisit b = Map.insert (QBE.label b) b visited
+
     getBlock :: QBE.BlockIdent -> QBE.Block
     getBlock = fromJust . (`Map.lookup` QBE.fBlock func)
 
@@ -128,7 +137,7 @@ blkList' func blk =
 blkList :: QBE.FuncDef -> [QBE.Block]
 blkList func =
   let entry = QBE.fEntry func
-   in entry : blkList' func entry
+   in entry : Map.elems (blkList' Map.empty func entry)
 
 ------------------------------------------------------------------------
 
