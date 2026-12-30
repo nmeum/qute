@@ -39,5 +39,7 @@ mkUnparser =
     "Tests for the QBE PrettyPrinter"
     [ mkTest "jump-around",
       mkTest "func-with-params-and-linkage",
-      mkTest "myadd"
+      mkTest "myadd",
+      mkTest "loop-forever",
+      mkTest "call-function-with-return-value"
     ]
