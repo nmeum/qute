@@ -10,7 +10,7 @@ module Language.QBE.PrettyPrinter where
 import Data.Map qualified as Map
 import Data.Maybe (catMaybes)
 import Data.Word (Word64)
-import Language.QBE (blkList)
+import Language.QBE (Definition (DefData, DefFile, DefFunc, DefType), blkList)
 import Language.QBE.Types qualified as QBE
 import Text.PrettyPrint
 import Text.PrettyPrint.HughesPJClass (Pretty (pPrint))
@@ -320,3 +320,11 @@ instance Pretty QBE.FuncDef where
           <+> (pPrint (QBE.fName func) <> parens params)
 
       params = commaSep (map pPrint $ QBE.fParams func)
+
+------------------------------------------------------------------------
+
+instance Pretty Definition where
+  pPrint (DefData d) = pPrint d
+  pPrint (DefType t) = pPrint t
+  pPrint (DefFunc f) = pPrint f
+  pPrint (DefFile f) = text "dbgfile" <+> qbeStr f
