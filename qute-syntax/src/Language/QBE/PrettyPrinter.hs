@@ -4,8 +4,9 @@
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 -- | Pretty printer for the QBE intermediate language, implemented using
--- 'Pretty' instances for the types of "Language.QBE.Types".
-module Language.QBE.PrettyPrinter where
+-- 'Pretty' instances for the types of 'Language.QBE.Types'. This module
+-- only exports 'Pretty' instances.
+module Language.QBE.PrettyPrinter () where
 
 import Data.Map qualified as Map
 import Data.Maybe (catMaybes)
