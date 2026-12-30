@@ -1,0 +1,10 @@
+type :fi1 = { h, s }
+type :fi2 = { s, w }
+type :uw = { { w } }
+type :fi3 = { s, :uw }
+type :ss = { s, s }
+type :sd = { s, d }
+type :ww = { w, w }
+type :lb = { l, b }
+type :big = { b 17 }
+type :ddd = { d, d, d}
