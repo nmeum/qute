@@ -13,7 +13,7 @@ import Language.QBE
     Program,
     globalFuncs,
     localDefs,
-    parse,
+    qbeProg,
     typeDefs,
   )
 import Language.QBE.Linker (link)
@@ -21,12 +21,14 @@ import Language.QBE.Types qualified as QBE
 import System.FilePath ((</>))
 import Test.Tasty
 import Test.Tasty.HUnit
+import Text.Parsec.String (parseFromFile)
 import Util (parseArchive)
 
 parseFile :: FilePath -> IO Program
 parseFile fileName = do
-  content <- readFile $ "test" </> "testdata" </> "linker" </> fileName
-  case parse fileName content of
+  let fp = "test" </> "testdata" </> "linker" </> fileName
+  result <- parseFromFile qbeProg fp
+  case result of
     Right prog -> pure prog
     Left err -> throwIO err
 
