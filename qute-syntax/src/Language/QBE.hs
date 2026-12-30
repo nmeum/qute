@@ -10,6 +10,7 @@ module Language.QBE
     localDefs,
     typeDefs,
     globalFuncs,
+    blkList,
     Language.QBE.parse,
     ExecError (..),
     qbeProg,
@@ -19,7 +20,8 @@ where
 
 import Control.Monad.Catch (Exception, MonadThrow, throwM)
 import Data.List (find)
-import Data.Maybe (mapMaybe)
+import Data.Map qualified as Map
+import Data.Maybe (fromJust, mapMaybe)
 import Language.QBE.Parser (dataDef, fileDef, funcDef, skipInitComments, typeDef)
 import Language.QBE.Types qualified as QBE
 import Text.ParserCombinators.Parsec
@@ -103,6 +105,30 @@ typeDefs = mapMaybe go
     go :: Definition -> Maybe QBE.UserIdent
     go (DefType ty) = Just $ QBE.aggName ty
     go _ = Nothing
+
+------------------------------------------------------------------------
+
+blkList' :: QBE.FuncDef -> QBE.Block -> [QBE.Block]
+blkList' func blk =
+  case QBE.term blk of
+    QBE.Jump nxt ->
+      let nxtBlk = getBlock nxt
+       in nxtBlk : blkList' func nxtBlk
+    QBE.Jnz _ ifT ifF ->
+      let ifTBlk = getBlock ifT
+          ifFBlk = getBlock ifF
+       in (ifTBlk : blkList' func ifTBlk) ++ (ifFBlk : blkList' func ifFBlk)
+    _ -> []
+  where
+    getBlock :: QBE.BlockIdent -> QBE.Block
+    getBlock = fromJust . (`Map.lookup` QBE.fBlock func)
+
+-- List of all 'QBE.Block' reachable from the 'QBE.fEntry' of the 'QBE.FuncDef'.
+-- The 'QBE.fEntry' is guaranteed to be the first element of the returned list.
+blkList :: QBE.FuncDef -> [QBE.Block]
+blkList func =
+  let entry = QBE.fEntry func
+   in entry : blkList' func entry
 
 ------------------------------------------------------------------------
 
