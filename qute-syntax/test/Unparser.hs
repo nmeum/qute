@@ -53,5 +53,17 @@ mkUnparser =
       mkTest "empty-definitions",
       mkTest "type",
       mkTest "block-loop",
-      mkTest "hare-hello-world"
+      mkTest "data-definition-whitespace",
+      mkTest "empty-definitions",
+      mkTest "function-definition",
+      mkTest "call-instruction",
+      mkTest "load-instructions",
+      mkTest "value-global",
+      mkTest "phi-instructions",
+      mkTest "data",
+      mkTest "comments",
+      mkTest "float-literal-plus-sign",
+      mkTest "hare-hello-world",
+      mkTest "dynconst",
+      mkTest "scc-prime-numbers"
     ]

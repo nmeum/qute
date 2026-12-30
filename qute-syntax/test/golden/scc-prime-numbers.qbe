@@ -51,8 +51,6 @@ export function w $entry(w %a.L12.val)
 		jnz	%.L43,@.L29,@.L35
 @.L35
 		ret	0
-@.L52
-		jmp	@.L30
 @.L29
 	%.L44 =w	loaduw	%b.L14
 		storew	%.L44,%c.L17
@@ -64,12 +62,8 @@ export function w $entry(w %a.L12.val)
 		jnz	%.L50,@.L32,@.L36
 @.L36
 		ret	1
-@.L53
-		jmp	@.L33
 @.L32
 		ret	0
-@.L33
-@.L30
 @.L27
 		ret	0
 }
