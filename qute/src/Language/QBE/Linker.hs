@@ -4,7 +4,10 @@
 
 -- | This module implements a "linker" for QBE source files. It takes multiple
 -- 'Language.QBE.Program' values and merges them by resolving conflicting
--- non-exporting definitions by assigning them a new (unique) name.
+-- non-exporting definitions by assigning them a new (unique) name. All users
+-- of this name are updated to make use of the newly created unique name. Conceptually,
+-- it is similar to [llvm-link](https://llvm.org/docs/CommandGuide/llvm-link.html)
+-- as provided by the LLVM compiler infrastructure.
 module Language.QBE.Linker (link) where
 
 import Control.Monad (foldM)
@@ -73,6 +76,7 @@ uniqProg prog = do
   renameProg prog
 
 -- | Merge multiple QBE sources files into one, renaming non-exported definitions.
+-- This includes global type, function and data definitions.
 link :: [Program] -> Program
 link progs = evalState (foldM go [] progs) mkEnv
   where
