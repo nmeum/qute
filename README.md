@@ -19,33 +19,6 @@ Qute is still in early stages of development, not all desired functionality has 
 Nonetheless, it supports all relevant features of the [QBE specification][QBE v1.3] and is thus compatible with existing compiler frontends for QBE.
 This includes the [cproc] and [SCC] (with an [upstreamed patch][SCC patch]) C compilers as well as the [Hare compiler][Hare].
 
-### Architecture
-
-The foundation of this project is a formal, yet executable, description of the QBE intermediate language.
-At the time of writing, it targets [v1.3 of the QBE specification][QBE v1.3].
-The syntax is specified using [literate Haskell][literate programming] and [parser combinators] in the [`qute-syntax`][Hackage qute-syntax] library.
-The language semantics are expressed in a modular way by distinguishing abstract and actual semantics.
-*Abstract semantics* of the QBE language are described in terms of a [`Simulator`] monad (i.e., an [abstract monad]).
-This monad must then be instantiated, whereby *actual semantics* are specified.
-Presently, the following instantiations are supported:
-
-1. Concrete semantics, provided by [`Language.QBE.Simulator.Default.State`].
-2. [Symbolic][symbolic execution] (specifically [concolic][concolic testing]) semantics through [`Language.QBE.Simulator.Concolic.State`].
-
-The former is primarily useful for simulation of programs written in the QBE intermediate language.
-The latter is intended for automated software testing using [symbolic execution] and—as demonstrated below—can be used to automatically generate test inputs.
-Central to this end is the abstract description of QBE semantics that is provided, together with a concrete instantiation, by the [`qute`][Hackage qute] library.
-Further, a symbolic instantiation is provided in a separate [`qute-symex`][Hackage qute-symex] library.
-
-Additionally, executable programs are provided through [`qute-cli`][Hackage qute-cli].
-These programs can be used directly from a shell, without interacting with the Haskell codebase.
-Presently the following executable program components are available:
-
-1. `qute`: A simulator for QBE programs built on top of the concrete semantics.
-2. `qute-symex`: An automated software testing tool facilitating the symbolic semantics.
-
-These program components operate directly on QBE input programs.
-
 ### Installation
 
 All Haskell libraries provided in this repository are [available on Hackage][Hackage qute] and can hence be installed directly using [Cabal], the Haskell language package manager.
