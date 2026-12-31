@@ -74,7 +74,7 @@ The following subsections demonstrate the utilization of these program component
 
 #### Concrete Execution
 
-Consider the following "Hello, World!" program:
+Consider the following exemplary program:
 
 ```C
 #include <stdarg.h>
@@ -106,13 +106,13 @@ In order to concretely execute this program using `qute`, we need to obtain an e
 To this end, we can invoke the [cproc] compiler as follows:
 
 ```
-$ cproc -emit-qbe hello.c
+$ cproc -emit-qbe sum.c
 ```
 
 The resulting QBE file can then be executed with the concrete semantics using:
 
 ```
-$ qute hello.qbe
+$ qute sum.qbe
 $ echo $?
 42
 ```
