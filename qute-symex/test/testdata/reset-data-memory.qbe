@@ -1,0 +1,42 @@
+export
+function $__assert_fail() {
+@start.1
+@body.2
+	hlt
+}
+data $z = align 4 { w 0, }
+export
+function w $entry(w %.1) {
+@start.3
+	%.2 =l alloc4 4
+	storew %.1, %.2
+	%.3 =l alloc4 4
+@body.4
+	%.4 =w loadw %.2
+	%.5 =w ceqw %.4, 42
+	jnz %.5, @if_true.5, @if_false.6
+@if_true.5
+	storew 42, %.3
+	jmp @if_join.7
+@if_false.6
+	storew 23, %.3
+	%.6 =w loadw %.3
+	storew %.6, $z
+@if_join.7
+	%.7 =w loadw %.3
+	%.8 =w ceqw %.7, 42
+	jnz %.8, @if_true.8, @if_false.9
+@if_true.8
+	%.9 =w loadw $z
+	jnz %.9, @logic_or.13, @logic_true.10
+@logic_or.13
+	call extern $__assert_fail()
+	hlt
+@logic_true.10
+	jmp @logic_join.12
+@logic_false.11
+@logic_join.12
+	%.10 =w phi @logic_true.10 1, @logic_false.11 0
+@if_false.9
+	ret 0
+}

@@ -15,7 +15,7 @@ where
 import Control.Applicative (empty, (<|>))
 import Control.Monad.Catch (try)
 import Control.Monad.IO.Class (liftIO)
-import Control.Monad.State.Strict (StateT, evalStateT, get, lift, modify, put)
+import Control.Monad.State.Strict (StateT, evalStateT, execStateT, get, gets, lift, modify, put)
 import Data.Map qualified as Map
 import Language.QBE.Backend.DFS (PathSel, findUnexplored, newPathSel, trackTrace)
 import Language.QBE.Backend.Model (Model)
@@ -23,13 +23,14 @@ import Language.QBE.Backend.Store qualified as ST
 import Language.QBE.Backend.Tracer qualified as T
 import Language.QBE.Simulator (execFunc)
 import Language.QBE.Simulator.Concolic.State
-  ( Env (envStore),
+  ( Env (envBase, envStore),
     ErrorPath (pathError, pathInput),
     ErrorState (errStore, errTracer),
     SimState (..),
     makeConcolic,
     runPath,
   )
+import Language.QBE.Simulator.Default.State qualified as DS
 import Language.QBE.Simulator.Error (EvalError (TerminatePath))
 import Language.QBE.Types qualified as QBE
 import SimpleBV qualified as SMT
@@ -105,6 +106,16 @@ newEngine env solver =
       expLastPath = initPath
     }
 
+-- Reset some internal state of the engine (i.e., data memory). Should be
+-- called after completing a path and before exploring the next path.
+reset :: StateT Engine IO ()
+reset = do
+  oldEnv <- gets expEnv
+  newEnv <-
+    lift $
+      execStateT (get >>= DS.initData . DS.envDataMem) (envBase oldEnv)
+  modify (\e -> e {expEnv = oldEnv {envBase = newEnv}})
+
 findNext :: [SMT.SExpr] -> T.ExecTrace -> StateT Engine IO (Maybe Model)
 findNext symVars eTrace = do
   engine <- get
@@ -148,7 +159,7 @@ explorePath simState = do
     Just newModel -> do
       let nEnv = env {envStore = ST.setModel store newModel}
        in modify (\e -> e {expEnv = nEnv})
-      pure True
+      reset >> pure True
   where
     run env = lift $ evalStateT (unSimState $ runPath simState) env
 

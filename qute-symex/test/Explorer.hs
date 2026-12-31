@@ -319,5 +319,15 @@ exploreTests =
 
           eTraces <- explore' prog funcDef []
           length eTraces @?= 2
+          length (filter (isNothing . pathErr) eTraces) @?= 2,
+      testCase "reset data memory after each run" $
+        do
+          (prog, funcDef) <-
+            getFuncAndProg
+              "reset-data-memory.qbe"
+              (QBE.GlobalIdent "entry")
+
+          eTraces <- explore' prog funcDef [("a", QBE.Word)]
+          length eTraces @?= 2
           length (filter (isNothing . pathErr) eTraces) @?= 2
     ]

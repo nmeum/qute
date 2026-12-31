@@ -69,7 +69,7 @@ data Env v b
     envMem :: MEM.Memory IOArray b,
     envStk :: [StackFrame v],
     envStkPtr :: v,
-    envDataPtr :: MEM.Address,
+    envDataMem :: DataMem,
     envSFuncs :: Map QBE.GlobalIdent (SimFunc v b)
   }
 
@@ -122,7 +122,7 @@ mkEnv prog a s initMemory = do
             envMem = mem,
             envStk = [],
             envStkPtr = E.fromLit (QBE.Base QBE.Long) $ a + s - 1,
-            envDataPtr = a,
+            envDataMem = dataMem,
             envSFuncs = simFuncs
           }
   execStateT (initData dataMem) env
