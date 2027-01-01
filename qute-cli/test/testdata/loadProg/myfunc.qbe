@@ -1,0 +1,8 @@
+data $retVal = align 4 { w 42, }
+export
+function w $myfunc() {
+@start.1
+@body.2
+	%.1 =w loadw $retVal
+	ret %.1
+}

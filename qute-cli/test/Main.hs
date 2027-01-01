@@ -5,10 +5,11 @@
 module Main (main) where
 
 import KTest (ktestTests)
+import Load (loadTests)
 import Test.Tasty
 
 main :: IO ()
 main = defaultMain tests
 
 tests :: TestTree
-tests = testGroup "Tests" [ktestTests]
+tests = testGroup "Tests" [ktestTests, loadTests]

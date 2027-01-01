@@ -50,6 +50,18 @@ path = "qute-cli/test/testdata/*.ktest"
 SPDX-FileCopyrightText = "2025 Sören Tempel <soeren+git@soeren-tempel.net>"
 SPDX-License-Identifier = "Unlicense"
 
+# Machine-generated files as obtained by scc or cproc.
+[[annotations]]
+path = "qute-cli/test/testdata/loadProg/*.qbe"
+SPDX-FileCopyrightText = "2027 Sören Tempel <soeren+git@soeren-tempel.net>"
+SPDX-License-Identifier = "Unlicense"
+
+# Machine-generated files as obtained by scc-ar.
+[[annotations]]
+path = "qute-cli/test/testdata/loadProg/*.ar"
+SPDX-FileCopyrightText = "2027 Sören Tempel <soeren+git@soeren-tempel.net>"
+SPDX-License-Identifier = "Unlicense"
+
 # Guix patches are written by myself, for this repo just unlicense them.
 [[annotations]]
 path = ".guix/patches/*.patch"

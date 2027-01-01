@@ -1,5 +1,5 @@
 -- SPDX-FileCopyrightText: 2024 University of Bremen
--- SPDX-FileCopyrightText: 2025 Sören Tempel <soeren+git@soeren-tempel.net>
+-- SPDX-FileCopyrightText: 2025-2027 Sören Tempel <soeren+git@soeren-tempel.net>
 --
 -- SPDX-License-Identifier: MIT AND GPL-3.0-only
 
@@ -10,12 +10,15 @@ module Language.QBE.CmdLine
   )
 where
 
-import Data.Archive (qbeArchive)
-import Language.QBE (Program, parseAndFind)
+import Control.Exception (throwIO)
+import Data.Archive (isArchive, qbeArchive)
+import Data.List (find, singleton)
+import Language.QBE (ExecError (EUnknownEntry), Program, globalFuncs, qbeProg)
 import Language.QBE.Linker (link)
 import Language.QBE.Simulator.Memory qualified as MEM
 import Language.QBE.Types qualified as QBE
 import Options.Applicative qualified as OPT
+import Text.Parsec.String (parseFromFile)
 
 -- | t'BasicArgs' can be combined/extended with additional parsers using
 -- the '<*>' applicative operator provided by "Options.Applicative".
@@ -69,18 +72,34 @@ basicArgs =
 entryFunc :: QBE.GlobalIdent
 entryFunc = QBE.GlobalIdent "main"
 
--- | Parse a file and find the 'entryFunc'.
-parseEntryFile :: FilePath -> IO (Program, QBE.FuncDef)
-parseEntryFile filePath =
-  readFile filePath >>= parseAndFind entryFunc
+getProgs :: FilePath -> IO [Program]
+getProgs filePath = do
+  isAr <- isArchive filePath
+  if isAr
+    then qbeArchive filePath
+    else singleton <$> parseFromFile' qbeProg filePath
+  where
+    -- TODO: Move this elsewhere.
+    parseFromFile' fp p = do
+      mr <- parseFromFile fp p
+      case mr of
+        Right r -> pure r
+        Left err -> throwIO err
 
 -- | Load the program specified in 'BasicArgs'. Returns the
--- loaded 'Program' and the entry function.
+-- loaded 'Program' and the entry function. The program can
+-- either be a single QBE file or an archive of QBE files.
 loadProg :: BasicArgs -> IO (Program, QBE.FuncDef)
 loadProg opts = do
-  (prog, func) <- parseEntryFile $ optQBEFile opts
-  linked <-
+  progs <- getProgs $ optQBEFile opts
+  withPreload <-
     case optQBEArchive opts of
-      Nothing -> pure prog
-      Just ar -> (\xs -> link $ prog : xs) <$> qbeArchive ar
-  pure (linked, func)
+      Nothing -> pure progs
+      Just ar -> (progs ++) <$> qbeArchive ar
+
+  let linked = link withPreload
+      gfuncs = globalFuncs linked
+      mainFn = find (\f -> QBE.fName f == entryFunc) gfuncs
+   in case mainFn of
+        Nothing -> throwIO $ EUnknownEntry entryFunc
+        Just fn -> pure (linked, fn)

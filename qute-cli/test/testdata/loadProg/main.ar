@@ -1,0 +1,26 @@
+!<arch>
+main.qbe        1798810574  1000  1000  100644  213       `
+data $retVal = align 4 { w 0, }
+export
+function w $main() {
+@start.1
+	%.1 =l alloc4 4
+@body.2
+	%.2 =w call extern $myfunc()
+	storew %.2, %.1
+	%.3 =w loadw %.1
+	%.4 =w loadw $retVal
+	%.5 =w add %.3, %.4
+	ret %.5
+}
+
+myfunc.qbe      1798810574  1000  1000  100644  113       `
+data $retVal = align 4 { w 42, }
+export
+function w $myfunc() {
+@start.1
+@body.2
+	%.1 =w loadw $retVal
+	ret %.1
+}
+
