@@ -166,6 +166,7 @@ parseAndFind entryIdent input = do
     Left err -> throwM $ ESyntaxError err
 
   let funcs = globalFuncs prog
+  -- TODO: Move the find invocation to its own function.
   func <- case find (\f -> QBE.fName f == entryIdent) funcs of
     Just x -> pure x
     Nothing -> throwM $ EUnknownEntry entryIdent
