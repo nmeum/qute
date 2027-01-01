@@ -5,17 +5,22 @@
 -- | This module provides top-level definitions for representing programs
 -- written in the [QBE](https://c9x.me/compile/) intermediate representation.
 module Language.QBE
-  ( Program,
+  ( -- * Parsing
+    Program,
     Definition (..),
+    qbeProg,
+
+    -- * Introspection
     localDefs,
     typeDefs,
     globalFuncs,
-    blkList,
-    Language.QBE.parse,
-    ExecError (..),
-    qbeProg,
     findEntry,
+
+    -- * Utility Functions
+    ExecError (..),
+    Language.QBE.parse,
     parseAndFind,
+    blkList,
   )
 where
 
@@ -68,7 +73,7 @@ parseDef =
 -- | A parsed QBE program, represented as a list of 'Definition' values.
 type Program = [Definition]
 
--- Parse a QBE 'Program'.
+-- | Parse a QBE 'Program'.
 qbeProg :: Parser Program
 qbeProg = skipInitComments *> many parseDef <* eof
 
@@ -133,7 +138,7 @@ blkList' visited func blk
     getBlock :: QBE.BlockIdent -> QBE.Block
     getBlock = fromJust . (`Map.lookup` QBE.fBlock func)
 
--- List of all 'QBE.Block' reachable from the 'QBE.fEntry' of the 'QBE.FuncDef'.
+-- | List of all 'QBE.Block' reachable from the 'QBE.fEntry' of the 'QBE.FuncDef'.
 -- The 'QBE.fEntry' is guaranteed to be the first element of the returned list.
 blkList :: QBE.FuncDef -> [QBE.Block]
 blkList func =
