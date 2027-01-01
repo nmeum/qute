@@ -14,6 +14,7 @@ module Language.QBE
     Language.QBE.parse,
     ExecError (..),
     qbeProg,
+    findEntry,
     parseAndFind,
   )
 where
@@ -151,6 +152,15 @@ data ExecError
 
 instance Exception ExecError
 
+-- | Utility function for finding an entry function in a 'Program'. Performs
+-- error handling via 'ExecError' within a 'MonadThrow' context.
+findEntry :: (MonadThrow m) => QBE.GlobalIdent -> Program -> m QBE.FuncDef
+findEntry ident prog = do
+  let funcs = globalFuncs prog
+  case find (\f -> QBE.fName f == ident) funcs of
+    Just fn -> pure fn
+    Nothing -> throwM $ EUnknownEntry ident
+
 -- | Utility function for the common task of parsing an input as a QBE
 -- 'Program' and, within that program, finding the entry function. If the
 -- function doesn't exist or a the input is invalid a 'ExecError' exception
@@ -165,10 +175,5 @@ parseAndFind entryIdent input = do
     Right rt -> pure rt
     Left err -> throwM $ ESyntaxError err
 
-  let funcs = globalFuncs prog
-  -- TODO: Move the find invocation to its own function.
-  func <- case find (\f -> QBE.fName f == entryIdent) funcs of
-    Just x -> pure x
-    Nothing -> throwM $ EUnknownEntry entryIdent
-
+  func <- findEntry entryIdent prog
   pure (prog, func)

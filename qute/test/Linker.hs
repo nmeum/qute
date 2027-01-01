@@ -9,9 +9,8 @@ import Data.List (find)
 import Data.Maybe (mapMaybe)
 import Language.QBE
   ( Definition (DefData, DefType),
-    ExecError (EUnknownEntry),
     Program,
-    globalFuncs,
+    findEntry,
     localDefs,
     qbeProg,
     typeDefs,
@@ -39,14 +38,6 @@ findData = mapMaybe getData
     getData (DefData dataDef) = Just dataDef
     getData _ = Nothing
 
-findFunc :: Program -> String -> IO QBE.FuncDef
-findFunc prog name = do
-  let funcs = globalFuncs prog
-      entryIdent = QBE.GlobalIdent name
-  case find (\f -> QBE.fName f == entryIdent) funcs of
-    Just x -> pure x
-    Nothing -> throwIO $ EUnknownEntry entryIdent
-
 findType :: Program -> String -> IO QBE.TypeDef
 findType prog name = do
   let toFind = QBE.UserIdent name
@@ -71,7 +62,7 @@ linkerTests =
           map QBE.name (findData linked)
             @?= [QBE.GlobalIdent ".L116", QBE.GlobalIdent ".L116.QG1"]
 
-          func <- findFunc (reverse linked) "__assert"
+          func <- findEntry (QBE.GlobalIdent "__assert") (reverse linked)
           let block = QBE.fEntry func
               funcVal = QBE.VConst (QBE.Const $ QBE.Global (QBE.GlobalIdent "error"))
               funcArg =
@@ -87,7 +78,7 @@ linkerTests =
           localDefs linked
             @?= [QBE.GlobalIdent "myhelper", QBE.GlobalIdent "myhelper.QG1"]
 
-          func <- findFunc linked "myfunc2"
+          func <- findEntry (QBE.GlobalIdent "myfunc2") linked
           let block = QBE.fEntry func
               funcVal = QBE.VConst (QBE.Extern $ QBE.GlobalIdent "callback")
               funcArg =
@@ -115,7 +106,7 @@ linkerTests =
           typeDefs linked
             @?= [QBE.UserIdent "retTy", QBE.UserIdent "retTy.QU1"]
 
-          func <- findFunc linked "idivmax"
+          func <- findEntry (QBE.GlobalIdent "idivmax") linked
           QBE.fAbity func @?= Just (QBE.AUserDef $ QBE.UserIdent "retTy.QU1"),
       testCase "Type definition with fields" $
         do

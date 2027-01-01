@@ -12,8 +12,8 @@ where
 
 import Control.Exception (throwIO)
 import Data.Archive (isArchive, qbeArchive)
-import Data.List (find, singleton)
-import Language.QBE (ExecError (EUnknownEntry), Program, globalFuncs, qbeProg)
+import Data.List (singleton)
+import Language.QBE (Program, findEntry, qbeProg)
 import Language.QBE.Linker (link)
 import Language.QBE.Simulator.Memory qualified as MEM
 import Language.QBE.Types qualified as QBE
@@ -98,8 +98,6 @@ loadProg opts = do
       Just ar -> (progs ++) <$> qbeArchive ar
 
   let linked = link withPreload
-      gfuncs = globalFuncs linked
-      mainFn = find (\f -> QBE.fName f == entryFunc) gfuncs
-   in case mainFn of
-        Nothing -> throwIO $ EUnknownEntry entryFunc
-        Just fn -> pure (linked, fn)
+  func <- findEntry entryFunc linked
+
+  pure (linked, func)
