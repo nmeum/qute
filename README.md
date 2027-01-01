@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
 Qute is a work-in-progress software analysis framework built around the [QBE] intermediate language.
 Architecturally, it is composed of [several][Hackage qute-syntax] [modular][Hackage qute] [Haskell][Hackage qute-symex] [libraries][Hackage qute-cli], which enable the implementation of [static][static software analysis] and [dynamic][dynamic software analysis] software analysis techniques for QBE programs.
 The foundation of the framework is a formal (yet executable) description of the QBE specification, which is implemented using an [abstract monad].
-Currently, Qute focuses primarily on [dynamic software analysis] through [symbolic execution].
+Currently, Qute focuses on [dynamic software analysis] through [symbolic execution].
 
 For further details, see the **[Qute paper][ASYDE]**.
 
@@ -29,13 +29,13 @@ $ cabal install qute-cli
 ```
 
 However, to obtain a compatible GHC toolchain and external software (such as constraint solvers), installation using [Guix] is recommended.
-For example, in order to install the `qute-cli` component and the [Bitwuzla] solver using Guix:
+For example, in order to install the `qute-cli` component and the [Bitwuzla] solver using Guix run the following command:
 
 ```
 $ guix time-machine -C .guix/channels.scm -- install -L .guix/modules/ qute-cli bitwuzla
 ```
 
-Afterwards, if Guix is configured correctly, the aforementioned program components (`qute` and `qute-symex`) should be available in your `$PATH`.
+Afterward, if Guix is configured correctly, the aforementioned program components (`qute` and `qute-symex`) should be available in your `$PATH`.
 Note that you can also install additional packages (e.g., the [cproc][guix cproc] or [simple-cc][guix simple-cc] QBE-based C compilers) this way.
 
 ### Demonstration
@@ -123,8 +123,8 @@ int main(void) {
 ```
 
 Since this program uses functions from `stdio.h`, it requires a libc.
-Therefore, it requires some additional software and is thus best run in the provided [Guix] environment.
-To obtain this environment with the required software, run the following command:
+Therefore, it needs some additional software and is thus best run in the provided [Guix] environment.
+To obtain an environment with this auxiliary software, run the following command:
 
 ```
 $ guix time-machine -C .guix/channels.scm -- shell -L .guix/modules/ qute-cli bitwuzla simple-cc ktest-tool
@@ -138,7 +138,7 @@ Within this environment, we can compile the example code using a [modified varia
 ```
 
 Afterward, we can preload the Qute-compatible libc to symbolically execute the QBE representation of the example using `qute-symex`.
-Within the Guix environment, the Qute libc is available via `$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a`, thus we run it as follows:
+Within the Guix environment, the Qute libc is available within `$GUIX_ENVIRONMENT`, thus we run it as follows:
 
 ```
 [env]$ qute-symex --preload "$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a" --test-cases=tests/ --write-all example.qbe
@@ -200,11 +200,11 @@ More practical examples wrt. utilization of Qute and symbolic execution are avai
 
 ### Design Goals
 
-This project is intentionally written in a simple subset of the [Haskell] programming language.
+This project is intentionally written in a simplistic subset of the [Haskell] programming language.
 It should be usable by anyone with a basic Haskell background (e.g., as obtained by reading [Learn You a Haskell for Great Good!][learnyouahaskell]).
 Further, the project should require minimal long-term maintenance and should also support older GHC versions.
 Therefore, it uses the [GHC2021] language standard and avoids usage of additional language extensions.
-Further, whenever possible, dependencies on external libraries that are [not bundled by GHC][GHC libraries] must be avoided.
+Lastly, whenever possible, dependencies on external libraries that are [not bundled by GHC][GHC libraries] must be avoided.
 
 ### Development
 
