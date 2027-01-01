@@ -138,7 +138,7 @@ Within this environment, we can compile the example code using a [modified varia
 ```
 
 Afterward, we can preload the Qute-compatible libc to symbolically execute the QBE representation of the example using `qute-symex`.
-Within the Guix environment, the Qute libc is available within `$GUIX_ENVIRONMENT`, thus we run it as follows:
+Within the Guix environment, the Qute libc is available in the `$GUIX_ENVIRONMENT` directory, thus we run it as follows:
 
 ```
 [env]$ qute-symex --preload "$GUIX_ENVIRONMENT/lib/scc/amd64-qute/libc.a" --test-cases=tests/ --write-all example.qbe
