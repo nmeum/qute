@@ -43,14 +43,22 @@ import Text.ParserCombinators.Parsec
     string,
   )
 
+-- | Represents a single entry of an archive file.
 data Object
   = Object
-  { oName :: String,
+  { -- | Name of the object (i.e., the file name).
+    oName :: String,
+    -- | The file's last modification time in seconds since epoch.
     oTime :: Int,
+    -- | The UID of the file owner.
     oUser :: Int,
+    -- | The GID of the group owner.
     oGroup :: Int,
+    -- | The file mode.
     oMode :: Int,
+    -- | The size of the file in bytes.
     oSize :: Int,
+    -- | Foobar.
     oData :: String
   }
   deriving (Show, Eq)
@@ -155,9 +163,11 @@ object = do
 
 ------------------------------------------------------------------------
 
+-- | Parser for a BSD archive file.
 parseObjs :: Parser [Object]
 parseObjs = (parseMagic >> many object) <* eof
 
+-- | Convience function for parsing an archive from a file in an 'IO' monad.
 qbeArchive :: FilePath -> IO [Program]
 qbeArchive fp = do
   ar <- parseFromFile parseObjs fp
