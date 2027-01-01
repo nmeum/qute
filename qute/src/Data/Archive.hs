@@ -59,7 +59,7 @@ data Object
     oMode :: Int,
     -- | The size of the file in bytes.
     oSize :: Int,
-    -- | Foobar.
+    -- | Content of the file.
     oData :: String
   }
   deriving (Show, Eq)

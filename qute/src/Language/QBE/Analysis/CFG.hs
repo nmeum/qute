@@ -3,6 +3,7 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-only
 
+-- | This module generates a [control-flow grap](https://en.wikipedia.org/wiki/Control-flow_graph) for QBE programs.
 module Language.QBE.Analysis.CFG
   ( -- * Control Flow Graph
     Label,
@@ -141,9 +142,12 @@ build' labelMap = foldl go []
 
 ------------------------------------------------------------------------
 
+-- | Generate a 'Data.Graph' representation for the 'CFG'.
 asGraph :: CFG -> Graph
 asGraph cfg = buildG (identStart, cfgMaxBound cfg) $ edges cfg
 
+-- | Generate a graph resepresentation suitable for domination analysis
+-- via the 'DG' module.
 asDomGraph :: CFG -> DG.Graph
 asDomGraph cfg = IntMap.map IntSet.fromList (cfgSuccessors cfg)
 

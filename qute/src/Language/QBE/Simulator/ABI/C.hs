@@ -2,7 +2,9 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-only
 
--- | This module provides utility functions for interfacing with C code.
+-- | This module provides utility functions for interfacing with C code. These
+-- utility functions are especially useful for creating /simulated functions/
+-- using 'Language.QBE.Simulator.State.registerFunc'.
 module Language.QBE.Simulator.ABI.C
   ( charRepr,
     readString,

@@ -2,6 +2,22 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-only
 
+-- | This module provides an [environment model](https://arxiv.org/pdf/1610.00502#page=15)
+-- for interacting with the environment in which the software is executed. Qute assumes a
+-- POSIX-like environment, thus this module provides /simulated functions/ for such a model
+-- (i.e., simulated functions for POSIX-like system calls). Currently, the following
+-- simulated functions are provided:
+--
+-- 1. @qute_exit@ for @exit(2)@
+-- 2. @qute_read@ for @read(2)@
+-- 3. @qute_write@ for @write(2)@
+--
+-- At the moment, @qute_read@ and @qute_write@ are limited to interactions with stdin, stdout,
+-- and stderr. A more sophisticated environment modell is work-in-progress. The mid-term
+-- goal is to support all system calls required by the [simple-cc](https://www.simple-cc.org/)
+-- libc (see @[syscall.h](https://git.simple-cc.org/scc/file/src/libc/syscall.h.html)@). A
+-- fork of simple-cc with a preliminary Qute integration is available in a
+-- [seperate repository](https://git.8pit.net/scc/).
 module Language.QBE.Simulator.Default.Funcs (simFuncs) where
 
 import Control.Monad.Error.Class (throwError)
@@ -132,6 +148,7 @@ sysExit ident _ = throwError $ FuncArgsMismatch ident
 
 ------------------------------------------------------------------------
 
+-- | Provides an implementation of the aforementioned functions as /simulated functions/.
 simFuncs :: (MonadIO m, E.ValueRepr v, Simulator m v) => Map QBE.GlobalIdent ([v] -> m (Maybe v))
 simFuncs =
   let mkFunc ident func = (ident, func ident)

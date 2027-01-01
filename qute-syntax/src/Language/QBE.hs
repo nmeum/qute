@@ -132,7 +132,7 @@ blkList' visited func blk
     getBlock :: QBE.BlockIdent -> QBE.Block
     getBlock = fromJust . (`Map.lookup` QBE.fBlock func)
 
--- | List of all 'QBE.Block' reachable from the 'QBE.fEntry' of the 'QBE.FuncDef'.
+-- | List of all 'QBE.Block' /reachable/ from the 'QBE.fEntry' of the 'QBE.FuncDef'.
 -- The 'QBE.fEntry' is guaranteed to be the first element of the returned list.
 blkList :: QBE.FuncDef -> [QBE.Block]
 blkList func =
