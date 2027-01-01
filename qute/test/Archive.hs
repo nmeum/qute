@@ -4,13 +4,31 @@
 
 module Archive (archiveTests) where
 
-import Data.Archive (Object (..))
+import Data.Archive (Object (..), isArchive)
 import Test.Tasty
 import Test.Tasty.HUnit
 import Util (readArchive)
 
-archiveTests :: TestTree
-archiveTests =
+checkArchive :: TestTree
+checkArchive =
+  testGroup
+    "isArchive"
+    [ testCase "valid archive" $
+        do
+          isAr <- isArchive "test/testdata/archive/single-file.ar"
+          isAr @?= True,
+      testCase "invalid archive" $
+        do
+          isAr <- isArchive "test/Main.hs"
+          isAr @?= False,
+      testCase "partial magic" $
+        do
+          isAr <- isArchive "test/testdata/archive/partial-magic.ar"
+          isAr @?= False
+    ]
+
+archiveParser :: TestTree
+archiveParser =
   testGroup
     "Test the parser for the ar(5) format"
     [ testCase "single file" $
@@ -86,3 +104,7 @@ archiveTests =
                   "test000015.ktest"
                 ]
     ]
+
+archiveTests :: TestTree
+archiveTests =
+  testGroup "archive format" [archiveParser, checkArchive]

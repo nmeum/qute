@@ -15,15 +15,19 @@ module Data.Archive
   ( Object (..),
     parseObjs,
     qbeArchive,
+    isArchive,
   )
 where
 
 import Control.Applicative ((<|>))
 import Control.Exception (throwIO)
 import Control.Monad (replicateM, void)
+import Data.ByteString qualified as BS
+import Data.ByteString.Char8 qualified as BC
 import Data.Maybe (catMaybes)
 import Language.QBE (Program, parse)
 import Numeric (readOct)
+import System.IO (IOMode (ReadMode), withFile)
 import Text.Parsec.ByteString (Parser, parseFromFile)
 import Text.ParserCombinators.Parsec
   ( anyChar,
@@ -51,8 +55,11 @@ data Object
   }
   deriving (Show, Eq)
 
-magicString :: Parser ()
-magicString = void $ string "!<arch>\n"
+magicString :: String
+magicString = "!<arch>\n"
+
+parseMagic :: Parser ()
+parseMagic = void $ string magicString
 
 headerTrailer :: Parser ()
 headerTrailer = void $ string "`\n"
@@ -149,7 +156,7 @@ object = do
 ------------------------------------------------------------------------
 
 parseObjs :: Parser [Object]
-parseObjs = (magicString >> many object) <* eof
+parseObjs = (parseMagic >> many object) <* eof
 
 qbeArchive :: FilePath -> IO [Program]
 qbeArchive fp = do
@@ -163,3 +170,11 @@ qbeArchive fp = do
       case Language.QBE.parse name body of
         Right x -> pure x
         Left err -> throwIO err
+
+-- | Check whether the given file constitutes an archive file.
+isArchive :: FilePath -> IO Bool
+isArchive fp = withFile fp ReadMode checkHeader
+  where
+    checkHeader handle = do
+      bytes <- BS.hGet handle (length magicString)
+      pure $ bytes == BC.pack magicString
