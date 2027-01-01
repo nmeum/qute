@@ -4,7 +4,7 @@
 
 -- | This module implements a "linker" for QBE source files. It takes multiple
 -- 'Language.QBE.Program' values and merges them by resolving conflicting
--- non-exporting definitions by assising them a new (unique) name.
+-- non-exporting definitions by assigning them a new (unique) name.
 module Language.QBE.Linker (link) where
 
 import Control.Monad (foldM)
