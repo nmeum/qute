@@ -18,7 +18,6 @@ module Language.QBE
 
     -- * Utility Functions
     ExecError (..),
-    Language.QBE.parse,
     parseAndFind,
     blkList,
   )
@@ -34,7 +33,6 @@ import Language.QBE.Types qualified as QBE
 import Text.ParserCombinators.Parsec
   ( ParseError,
     Parser,
-    SourceName,
     choice,
     eof,
     many,
@@ -76,10 +74,6 @@ type Program = [Definition]
 -- | Parse a QBE 'Program'.
 qbeProg :: Parser Program
 qbeProg = skipInitComments *> many parseDef <* eof
-
--- | Wrapper to parse a QBE program using 'Text.ParserCombinators.Parsec.parse'.
-parse :: SourceName -> String -> Either ParseError Program
-parse = Text.ParserCombinators.Parsec.parse qbeProg
 
 -- | Utility function to obtain all functions defined in a QBE 'Program'.
 globalFuncs :: Program -> [QBE.FuncDef]
@@ -176,7 +170,7 @@ parseAndFind ::
   String ->
   m (Program, QBE.FuncDef)
 parseAndFind entryIdent input = do
-  prog <- case Language.QBE.parse "" input of -- TODO: file name
+  prog <- case parse qbeProg "" input of -- TODO: file name
     Right rt -> pure rt
     Left err -> throwM $ ESyntaxError err
 

@@ -4,13 +4,14 @@
 
 module Golden (goldenTests) where
 
-import Language.QBE (parse)
+import Language.QBE (qbeProg)
 import System.Exit (ExitCode (..))
 import System.FilePath
 import System.IO (IOMode (WriteMode), hClose, hGetContents, openFile)
 import System.Process
 import Test.Tasty
 import Test.Tasty.Golden.Advanced
+import Text.ParserCombinators.Parsec (parse)
 
 type QBEResult = (ExitCode, String)
 
@@ -32,7 +33,7 @@ runQBE filePath = do
 runQute :: FilePath -> IO QBEResult
 runQute filePath = do
   content <- readFile filePath
-  case parse filePath content of
+  case parse qbeProg filePath content of
     Right _ -> pure (ExitSuccess, "")
     Left err -> pure (ExitFailure 1, show err)
 

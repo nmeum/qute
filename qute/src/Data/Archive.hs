@@ -25,7 +25,7 @@ import Control.Monad (replicateM, void)
 import Data.ByteString qualified as BS
 import Data.ByteString.Char8 qualified as BC
 import Data.Maybe (catMaybes)
-import Language.QBE (Program, parse)
+import Language.QBE (Program, qbeProg)
 import Numeric (readOct)
 import System.IO (IOMode (ReadMode), withFile)
 import Text.Parsec.ByteString (Parser, parseFromFile)
@@ -39,6 +39,7 @@ import Text.ParserCombinators.Parsec
     noneOf,
     octDigit,
     optionMaybe,
+    parse,
     skipMany,
     string,
   )
@@ -177,7 +178,7 @@ qbeArchive fp = do
   mapM (\o -> parseFile (oName o) (oData o)) objs
   where
     parseFile name body =
-      case Language.QBE.parse name body of
+      case parse qbeProg name body of
         Right x -> pure x
         Left err -> throwIO err
 
